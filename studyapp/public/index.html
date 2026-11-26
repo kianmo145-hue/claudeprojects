@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudyApp</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>StudyApp</h1>
+  <div class="tools">
+    <label>Theme
+      <select id="theme">
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+        <option value="sepia">Sepia</option>
+        <option value="midnight">Midnight</option>
+      </select>
+    </label>
+    <label>Font
+      <input id="fontSize" type="range" min="14" max="26" value="18">
+    </label>
+    <label>AI language
+      <select id="lang">
+        <option value="auto">Same as source</option>
+        <option value="fa">فارسی</option>
+        <option value="en">English</option>
+      </select>
+    </label>
+  </div>
+</header>
+
+<main>
+  <section id="input" class="card">
+    <h2>1. Add your material</h2>
+    <div class="row">
+      <input id="file" type="file" accept=".pdf,.txt,.md">
+      <span class="muted">or paste text below</span>
+    </div>
+    <textarea id="paste" placeholder="Paste lecture notes, a chapter, an article…"></textarea>
+    <button id="load" class="primary">Open in reader</button>
+    <div id="status" class="muted"></div>
+  </section>
+
+  <section id="study" class="card" hidden>
+    <h2>2. Study</h2>
+    <div class="tabs">
+      <button data-tab="read" class="active">Reader</button>
+      <button data-tab="summary">Summary</button>
+      <button data-tab="explain">Explain</button>
+      <button data-tab="cards">Flashcards</button>
+      <button data-tab="quiz">Quiz</button>
+    </div>
+
+    <div id="tab-read" class="pane">
+      <p class="muted">Select any passage, then use the Explain tab to simplify just that part.</p>
+      <article id="reader" dir="auto"></article>
+    </div>
+    <div id="tab-summary" class="pane" hidden>
+      <button class="primary" data-run="summary">Generate summary</button>
+      <div id="out-summary" class="out" dir="auto"></div>
+    </div>
+    <div id="tab-explain" class="pane" hidden>
+      <button class="primary" data-run="explain">Explain selection (or everything)</button>
+      <div id="out-explain" class="out" dir="auto"></div>
+    </div>
+    <div id="tab-cards" class="pane" hidden>
+      <button class="primary" data-run="flashcards">Generate flashcards</button>
+      <div id="cards"></div>
+    </div>
+    <div id="tab-quiz" class="pane" hidden>
+      <button class="primary" data-run="quiz">Generate quiz</button>
+      <div id="quiz"></div>
+    </div>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
