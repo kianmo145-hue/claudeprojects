@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نقشه ساخت ربات</title>
+<meta name="claude:search" content="نقشه‌ی ساخت یک ربات خودبالانس دوچرخ با گوشی، در دو بخش جدا: سازه از قطعات پلاستیکی پیچ‌خور (تیر زرد، ستون آبی، نبشی قرمز) و سیم‌کشی الکترونیک با ESP32-S3 و L298N. نمای جانبی و روبه‌رو با لایه‌های قابل خاموش‌کردن، مراحل مونتاژ، نقشه‌ی بلوکی اتصالات، پایه‌به‌پایه‌ی هر قطعه و چک‌لیست سیم‌های جامپر با تیک. شبیه دفترچه‌ی راهنمای مونتاژ اسباب‌بازی و نقشه‌ی سیم‌کشی.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday maker's manual: clear, exact, friendly
+   IDEA the instruction booklet of a plastic construction kit, plus a wiring sheet
+   PICTURE side and front drawings built from the kit's own yellow, blue and red pieces; a block map of wires
+   COLOUR white paper, ink, kit blue #1d6fe0 leading, kit yellow #f5c518 and kit red #e5322d as working colours
+   TYPE Vazirmatn 800 for titles, Vazirmatn 400/600 for text
+   LAYOUT title and tabs on top; drawings side by side above 900px, stacked below; steps and lists beneath */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121418);--ink:light-dark(#16181d,#eceef2);--mut:light-dark(#5b6270,#9aa1ad);--pan:light-dark(#f3f5f9,#1b1e24);--line:light-dark(#d9dde5,#2e333c);--blue:#1d6fe0;--yel:#f5c518;--red:#e5322d;--gnd:light-dark(#1d1d1f,#e6e8ec);--paper:light-dark(#ffffff,#16191e)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Vazirmatn,Tahoma,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,44px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{padding-bottom:0}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.1;margin:0 0 6px;font-weight:800;text-wrap:balance}
+h2{font-size:24px;line-height:1.2;margin:0 0 12px;font-weight:800}
+h3{font-size:18px;margin:0 0 8px;font-weight:800}
+.lead{color:var(--mut);margin:0;max-width:70ch}
+.kitbar{display:flex;gap:6px;margin:14px 0 0}
+.kitbar i{display:block;height:8px;flex:1;border-radius:2px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;border-bottom:2px solid var(--line)}
+.tabs a{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:10px 10px 0 0;text-decoration:none;color:var(--ink);font-weight:600;border:2px solid transparent;border-bottom:0;margin-bottom:-2px}
+.tabs a[aria-selected=true]{background:var(--paper);border-color:var(--line);color:var(--blue)}
+.tabs a:focus-visible,button:focus-visible,input:focus-visible,.node:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.view[hidden]{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.chip{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:22px;border:2px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.chip[aria-pressed=true]{border-color:var(--ink);background:var(--pan);font-weight:600}
+.chip .sw{width:14px;height:14px;border-radius:50%;border:1px solid var(--line)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:14px}
+.cap{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.cap b{font-size:17px}
+.cap span{color:var(--mut);font-size:14px}
+.draw{width:100%;height:auto;display:block;direction:ltr}
+.draw text{font-family:Vazirmatn,Tahoma,sans-serif}
+.hidden-l{opacity:.55}
+body.noKit .kit{display:none}
+body.noElec .elec{display:none}
+body.noNum .num{display:none}
+body.noKit .kitn,body.noElec .elecn{display:none}
+.focusing .kit,.focusing .elec{opacity:.18;transition:opacity .2s}
+.focusing .on{opacity:1!important}
+.legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px 16px;margin:14px 0 0;padding:0;list-style:none;font-size:15px}
+.legend li{display:flex;gap:8px;align-items:center}
+.nb{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);display:inline-grid;place-items:center;font-size:13px;font-weight:800}
+.nb.k{background:var(--blue);color:#fff}
+.steps{counter-reset:s;list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);cursor:pointer}
+.steps li::before{content:counter(s);width:44px;height:44px;border-radius:12px;background:var(--yel);color:#16181d;font-weight:800;font-size:20px;display:grid;place-items:center}
+.steps li[aria-current=true]{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue) inset}
+.steps li p{margin:2px 0 0;color:var(--mut);font-size:15px}
+.steps li b{font-size:17px}
+.wstack{display:grid;gap:20px}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:start;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:14px;color:var(--mut);font-weight:600}
+td.n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+.note{border-inline-start:4px solid var(--yel);background:var(--pan);padding:10px 14px;border-radius:8px;margin:12px 0;font-size:15px}
+.note.warn{border-color:var(--red)}
+.scroll{overflow-x:auto}
+.fig{position:relative}
+#bd{min-width:640px}
+.node{cursor:pointer}
+.node rect{fill:var(--paper);stroke:var(--line);stroke-width:2}
+.node text{fill:var(--ink)}
+.node.sel rect{stroke:var(--blue);stroke-width:4}
+.node.dim{opacity:.35}
+.edge{transition:opacity .15s}
+.edge.dim{opacity:.1}
+.edge.hot line{stroke-width:9}
+.badge circle{fill:var(--paper);stroke-width:2.5}
+.badge text{font-size:15px;font-weight:800;fill:var(--ink)}
+.wire{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
+.wire i{width:18px;height:18px;border-radius:5px;border:2px solid var(--gnd);display:inline-block}
+.pins{display:grid;gap:6px}
+.pin{display:grid;grid-template-columns:minmax(76px,auto) auto minmax(0,1fr);gap:10px;align-items:center;padding:6px 8px;border-radius:8px;background:var(--pan)}
+.pin code{font:600 14px/1.3 ui-monospace,Consolas,monospace;direction:ltr;text-align:center;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:3px 6px;white-space:nowrap}
+.pin.free{opacity:.55}
+.pin small{display:block;color:var(--mut);font-size:13px}
+.hdr{display:grid;grid-template-columns:minmax(0,1fr) auto 70px auto minmax(0,1fr);gap:4px 8px;align-items:center;direction:ltr;font-size:13px}
+.hdr .pn{font:600 13px ui-monospace,Consolas,monospace;padding:2px 6px;border-radius:5px;background:var(--pan);border:1px solid var(--line);white-space:nowrap;text-align:center}
+.hdr .pn.u{color:#fff}
+.hdr .d{direction:rtl;font-size:13px;line-height:1.3}
+.hdr .l{text-align:right}
+.hdr .r{text-align:left}
+.hdr .brd{grid-column:3;grid-row:1/span 22;background:#1b1f27;border-radius:8px;color:#cfd5df;writing-mode:vertical-rl;display:grid;place-items:center;font-weight:800;letter-spacing:.05em}
+.esplist{display:none}
+@media(max-width:600px){.hdr{display:none}.esplist{display:grid}}
+.prog{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+.bar{flex:1 1 200px;height:12px;background:var(--pan);border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:var(--blue);width:0;transition:width .3s}
+.btn{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.btn.arm{border-color:var(--red);color:var(--red)}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--blue);cursor:pointer}
+tr.done td{color:var(--mut)}
+tr.done .wn{text-decoration:line-through}
+tr.hot td{background:var(--pan)}
+.bom td:first-child{width:56px}
+.sq{display:inline-block;width:40px;height:14px;border-radius:3px;vertical-align:middle}
+footer{color:var(--mut);font-size:14px}
+@media(max-width:900px){.grid2,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mut);font-size:13px}.stack td.n{text-align:start}.hdr{font-size:12px}.hdr .d{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>نقشه ساخت ربات خودبالانس</h1>
+  <p class="lead">سازه با قطعات پلاستیکی پیچ‌خور، و سیم‌کشی با سیم جامپر، در دو بخش جدا. اندازه‌ها بر حسب تعداد سوراخ است؛ فاصله‌ی دو سوراخ کنار هم حدود ۱ سانت فرض شده.</p>
+  <div class="kitbar" aria-hidden="true"><i style="background:var(--yel)"></i><i style="background:var(--blue)"></i><i style="background:var(--red)"></i></div>
+  <nav class="tabs" role="tablist">
+    <a href="#structure" role="tab" id="t-structure">۱. سازه</a>
+    <a href="#wiring" role="tab" id="t-wiring">۲. سیم‌کشی</a>
+  </nav>
+</div></header>
+
+<main>
+<section class="view band" id="v-structure"><div class="wrap">
+  <div class="chips" id="layerChips">
+    <button class="chip" aria-pressed="true" data-l="Kit"><span class="sw" style="background:var(--yel)"></span>قطعات سازه</button>
+    <button class="chip" aria-pressed="true" data-l="Elec"><span class="sw" style="background:#2b2f38"></span>الکترونیک، موتور و گوشی</button>
+    <button class="chip" aria-pressed="true" data-l="Num"><span class="sw" style="background:var(--blue)"></span>شماره‌ها</button>
+  </div>
+  <div class="grid2">
+    <figure class="card" style="margin:0">
+      <div class="cap"><b>نمای کنار</b><span>از سمت راست ربات؛ جلو سمت راست تصویر</span></div>
+      <svg class="draw" id="side" viewBox="-44 -178 180 230" role="img" aria-label="نمای کنار ربات"></svg>
+    </figure>
+    <figure class="card" style="margin:0">
+      <div class="cap"><b>نمای روبه‌رو</b><span>وقتی روبه‌روی صفحه‌ی گوشی ایستاده‌ای</span></div>
+      <svg class="draw" id="front" viewBox="-112 -178 224 230" role="img" aria-label="نمای روبه‌روی ربات"></svg>
+    </figure>
+  </div>
+  <ul class="legend" id="legend"></ul>
+  <p class="note">خط‌چین یعنی قطعه پشت چیز دیگری پنهان است. روی هر مرحله بزنی، قطعه‌های همان مرحله در هر دو نما پررنگ می‌شوند. دوباره بزنی، همه برمی‌گردند.</p>
+
+  <div class="two" style="margin-top:28px">
+    <div>
+      <h2>مراحل مونتاژ</h2>
+      <ol class="steps" id="steps"></ol>
+    </div>
+    <div>
+      <h2>فهرست قطعات</h2>
+      <div class="scroll"><table class="bom" id="bom"><thead><tr><th>تعداد</th><th>قطعه</th><th>کجا</th></tr></thead><tbody></tbody></table></div>
+      <p class="note warn">اگر سوراخ‌های موتور با سوراخ‌های تیر جور نشد، موتور را با دو بست کمربندی به تیر پایینی ببند و کمی چسب حرارتی بزن. فقط باید محکم و بی‌لقی باشد.</p>
+      <p class="note">اگر فاصله‌ی سوراخ‌های کیت تو ۱ سانت نیست، باز هم با شمردن سوراخ‌ها بساز. فقط فاصله‌ی داخلی دو قاب (۸۵ میلی‌متر، کمی پهن‌تر از گوشی) و اندازه‌ی دو صفحه ثابت است.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="view band" id="v-wiring" hidden><div class="wrap">
+  <div class="chips" id="grpChips"></div>
+  <div class="wstack">
+    <figure class="card" style="margin:0">
+      <div class="cap"><b>نقشه‌ی اتصالات</b><span>روی هر قطعه بزن تا پایه‌هایش را ببینی</span></div>
+      <div class="scroll"><svg class="draw" id="bd" viewBox="0 0 1000 660" role="img" aria-label="نقشه‌ی بلوکی اتصالات"></svg></div>
+    </figure>
+    <div class="card" id="pcard" aria-live="polite"></div>
+  </div>
+  <p class="note warn">قبل از وصل کردن باتری: هیچ سیمی بین ریل ۷٫۴ ولت و پایه‌های ESP نباشد. ESP برقش را فقط از گوشی می‌گیرد. اول همه‌ی سیم‌ها را با باتری قطع ببند، بعد کلید را بزن.</p>
+
+  <h2 style="margin-top:28px">چک‌لیست سیم‌ها</h2>
+  <div class="prog"><div class="bar"><i id="pbar"></i></div><span id="ptext"></span><button class="btn" id="reset" type="button">پاک کردن تیک‌ها</button></div>
+  <p class="note">روی هر سیم یک تکه چسب کاغذی بزن و شماره‌اش را بنویس. رنگ‌ها پیشنهادی است؛ شماره مهم‌تر است.</p>
+  <div class="scroll"><table class="stack" id="wt"><thead><tr><th>انجام شد</th><th>سیم</th><th>از</th><th>به</th><th>نکته</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">طرح پیشنهادی نسخه‌ی ۱. برد ESP32-S3 مدل DevKitC-1 فرض شده؛ اگر برد تو فرق دارد، به اسم GPIO روی برد نگاه کن، نه به جای پایه.</div></footer>
+
+<script>
+{
+/* ---------- shared data ---------- */
+const NAMES=[null,'تیر زرد ۱۰ سوراخ','ستون آبی ۷ سوراخ','نبشی قرمز','میله‌ی رزوه‌ای M4','صفحه‌ی نگهدارنده‌ی گوشی','صفحه‌ی بالایی (عرشه)','چرخ','موتور','گوشی','جاباتری 2S2P','درایور L298N','ESP32، بردبرد، مبدل، BMS','سروو و بازوی آبی','اولتراسونیک جلو','اولتراسونیک عقب'];
+const KITNUM=new Set([1,2,3,4,5,6,7]);
+
+const STEPS=[
+ {t:'دو قاب کناری',d:'برای هر قاب: یک تیر زرد پایین و یک تیر زرد بالا (۶ سوراخ بالاتر). دو ستون آبی را روی سوراخ ۳ و ۸ تیرها (از عقب) پیچ کن. در هر چهار گوشه، از داخل قاب یک نبشی قرمز بزن تا گوشه‌ها نلقند.',k:['beam','post','lb']},
+ {t:'میله‌ها',d:'پنج میله‌ی رزوه‌ای از سوراخ‌های یکسان هر دو قاب رد می‌شود: عقب پایین، وسط پایین (سوراخ ۵)، جلو پایین، عقب بالا، جلو بالا. با مهره از دو طرف هر قاب، فاصله‌ی داخلی دو قاب را دقیقاً ۸۵ میلی‌متر کن.',k:['rod']},
+ {t:'موتور و چرخ',d:'هر موتور بیرون قاب، زیر تیر پایینی. محور چرخ روی سوراخ ۷ (از عقب) باشد و شافت رو به بیرون. چرخ را روی شافت فشار بده.',k:['motor','wheel']},
+ {t:'جاباتری‌ها',d:'دو جاباتری دوتایی بین دو قاب، عقب و پایین، روی دو میله‌ی پایینی عقب و وسط. با بست کمربندی ببند. باتری پایین و عقب، وزن گوشی را در جلو متعادل می‌کند.',k:['batt']},
+ {t:'صفحه‌ی گوشی و L298N',d:'یک ورق ۹ در ۱۲٫۵ سانت (PVC، فوم‌برد یا MDF سه میلی) را با بست کمربندی به دو میله‌ی جلو ببند. L298N را عمودی پشت همین صفحه ببند، هیت‌سینک رو به عقب.',k:['plate','l298']},
+ {t:'عرشه‌ی بالا و بردها',d:'یک ورق ۱۰ در ۹٫۵ سانت روی دو میله‌ی بالا. ESP32، بردبرد کوچک، مبدل باک، BMS، کلید و تاچ روی آن. سوراخ USB ی ESP رو به جلو و پایین باشد تا کابل گوشی کوتاه شود.',k:['deck','esp']},
+ {t:'سروو و بازو',d:'سروو بیرون قاب چپ، جلو و بالا. یک ستون آبی روی بوق سروو، حالت استراحت رو به بالا. وقتی ربات رو به جلو می‌افتد، بازو جلو می‌آید و مثل جک موتور جلوی خوردن صفحه به زمین را می‌گیرد.',k:['servo']},
+ {t:'سنسورهای فاصله',d:'اولتراسونیک جلو بیرون قاب راست و بالا، رو به جلو و کمی جلوتر از صفحه‌ی گوشی. اولتراسونیک عقب بیرون قاب چپ و بالا، رو به عقب.',k:['usf','usr']},
+ {t:'گوشی',d:'گوشی با قاب ژله‌ای، صفحه رو به جلو، با چسب دوطرفه‌ی فومی یا ولکرو روی صفحه. یک کش پهن پایین گوشی. پورت Type-C پایین است؛ کابل ۹۰ درجه کوتاه به ESP برود.',k:['phone']}
+];
+
+const BOM=[
+ ['۴','تیر زرد ۱۰ سوراخ','بالا و پایین هر قاب','yel'],
+ ['۵','ستون آبی ۷ سوراخ','۴ ستون قاب + ۱ بازوی سروو','blue'],
+ ['۸','نبشی قرمز','۴ گوشه‌ی هر قاب','red'],
+ ['۲۴','پیچ و مهره‌ی کیت','اتصال قاب‌ها',''],
+ ['۵','میله‌ی رزوه‌ای M4 حدود ۱۲ سانت + ۲۰ مهره','اتصال دو قاب (یا پیچ بلند هم‌قطر سوراخ‌ها)',''],
+ ['۲','ورق ۳ میلی (PVC، فوم‌برد، MDF)','۹×۱۲٫۵ و ۱۰×۹٫۵ سانت',''],
+ ['۲','جاباتری دوتایی 18650','باتری 2S2P',''],
+ ['~۲۰','بست کمربندی','بردها، باتری، صفحه‌ها',''],
+ ['۱','چسب دوطرفه‌ی فومی یا ولکرو + کش پهن','گوشی',''],
+ ['۱','بردبرد ۴۰۰ نقطه با ریل','ریل‌های GND و 5V و مقسم‌ها',''],
+ ['۲+۲','مقاومت ۱ کیلواهم و ۲ کیلواهم','مقسم ECHO دو اولتراسونیک','']
+];
+
+/* ---------- drawing helpers (world mm, y up) ---------- */
+const S=v=>Math.round(v*100)/100;
+const R=(x1,y1,x2,y2,cls,fill,extra='')=>`<rect class="${cls}" x="${S(Math.min(x1,x2))}" y="${S(-Math.max(y1,y2))}" width="${S(Math.abs(x2-x1))}" height="${S(Math.abs(y2-y1))}" fill="${fill}" ${extra}/>`;
+const C=(x,y,r,cls,fill,extra='')=>`<circle class="${cls}" cx="${S(x)}" cy="${S(-y)}" r="${r}" fill="${fill}" ${extra}/>`;
+const G=(k,layer,inner,hid)=>`<g class="${layer}${hid?' hidden-l':''}" data-k="${k}">${inner}</g>`;
+const DASH='stroke-dasharray="2.2 1.6"';
+const ED='stroke="#16181d" stroke-width=".6"';
+const strip=(x1,y1,x2,y2,color,holes)=>{ // straight strip 10 wide between end hole centres
+  const h=x1===x2;let s=h?R(x1-5,Math.min(y1,y2)-5,x1+5,Math.max(y1,y2)+5,'',color,`rx="2" ${ED}`):R(Math.min(x1,x2)-5,y1-5,Math.max(x1,x2)+5,y1+5,'',color,`rx="2" ${ED}`);
+  for(let i=0;i<holes;i++){const t=holes>1?i/(holes-1):0;s+=C(x1+(x2-x1)*t,y1+(y2-y1)*t,1.6,'','#16181d','opacity=".7"')}
+  return s;};
+const ell=(cx,cy,dx,dy,col)=>{ // flat L: corner at (cx,cy), arms 2 holes toward dx and dy
+  const p=[[cx-5*dx,cy-5*dy],[cx+25*dx,cy-5*dy],[cx+25*dx,cy+5*dy],[cx+5*dx,cy+5*dy],[cx+5*dx,cy+25*dy],[cx-5*dx,cy+25*dy]];
+  return `<polygon points="${p.map(q=>S(q[0])+','+S(-q[1])).join(' ')}" fill="${col}" fill-opacity=".85" ${ED}/>`+[[0,0],[10,0],[20,0],[0,10],[0,20]].map(q=>C(cx+q[0]*dx,cy+q[1]*dy,1.6,'','#16181d','opacity=".7"')).join('');};
+const call=(n,lx,ly,tx,ty)=>`<g class="num ${KITNUM.has(n)?'kitn':'elecn'}"><line x1="${S(lx)}" y1="${S(-ly)}" x2="${S(tx)}" y2="${S(-ty)}" stroke="currentColor" stroke-width=".5"/>${C(tx,ty,1.1,'','currentColor')}<circle cx="${S(lx)}" cy="${S(-ly)}" r="5.4" fill="${KITNUM.has(n)?'#1d6fe0':'currentColor'}"/><text x="${S(lx)}" y="${S(-ly+2.1)}" text-anchor="middle" font-size="6" font-weight="800" fill="${KITNUM.has(n)?'#fff':'var(--bg)'}">${n.toLocaleString('fa-IR')}</text></g>`;
+
+/* ---------- side view: X forward (0 = back hole, 90 = front hole), y up ---------- */
+function side(){
+  const W='#2b2f38',Y='#f5c518',B='#1d6fe0',RD='#e5322d',AX=60;
+  let s=`<line x1="-44" y1="32.5" x2="136" y2="32.5" stroke="currentColor" stroke-width=".8" opacity=".5"/>`;
+  s+=`<text x="128" y="40" font-size="5.5" text-anchor="end" fill="currentColor">جلو →</text><text x="-40" y="40" font-size="5.5" fill="currentColor">عقب</text>`;
+  // hidden-from-this-side parts first
+  s+=G('usr','elec',R(-19.6,24,-7.6,32,'','#c9ced6',`${ED} ${DASH}`)+R(-19.6,43,-7.6,51,'','#c9ced6',`${ED} ${DASH}`)+R(-7.6,15,-6,60,'','#1f5fbf',DASH),true);
+  s+=G('batt','elec',R(4,2.2,45,23.2,'','#3b8f5a',`${ED} ${DASH} rx="2"`)+R(4,23.2,45,44.2,'','#3b8f5a',`${ED} ${DASH} rx="2"`),true);
+  s+=G('l298','elec',R(63,8,90,51,'','#c0392b',`${ED} ${DASH}`),true);
+  s+=G('servo','elec',R(72,25,92,65,'','#2b2f38',`${DASH}`)+`<line x1="82" y1="-55" x2="82" y2="-115" stroke="#1d6fe0" stroke-width="8" stroke-linecap="round" opacity=".7"/>`+`<path d="M82,-115 A60,60 0 0 1 134,-25" fill="none" stroke="currentColor" stroke-width=".6" ${DASH}/>`,true);
+  // structure
+  s+=G('beam','kit',strip(0,0,90,0,Y,10)+strip(0,60,90,60,Y,10));
+  s+=G('post','kit',strip(20,0,20,60,B,7)+strip(70,0,70,60,B,7));
+  s+=G('lb','kit',ell(20,0,1,1,RD)+ell(70,0,-1,1,RD)+ell(20,60,1,-1,RD)+ell(70,60,-1,-1,RD));
+  s+=G('rod','kit',[[0,0],[40,0],[90,0],[0,60],[90,60]].map(p=>C(p[0],p[1],3.6,'','none','stroke="#7d8591" stroke-width="1.2"')+C(p[0],p[1],2.1,'','#9aa3af',ED)).join(''));
+  s+=G('deck','kit',R(-5,62.2,95,65.2,'','#d9c9a8',`${ED} ${DASH}`),true);
+  s+=G('plate','kit',R(95,-5,98,120,'','#d9c9a8',ED));
+  // parts visible from this side
+  s+=G('motor','elec',R(1,-11.25,71,11.25,'','#f0b429',`rx="2" ${ED}`)+R(1,-11.25,34,11.25,'','#c9ced6',`rx="2" ${ED}`)+`<text x="17" y="2" font-size="5" text-anchor="middle" fill="#16181d">موتور</text>`);
+  s+=G('wheel','kit',`<circle cx="${AX}" cy="0" r="29" fill="none" stroke="#24272e" stroke-width="7"/><circle cx="${AX}" cy="0" r="9" fill="#5b6270" ${ED}/>`+[0,72,144,216,288].map(a=>`<line x1="${S(AX+9*Math.cos(a*Math.PI/180))}" y1="${S(9*Math.sin(a*Math.PI/180))}" x2="${S(AX+25*Math.cos(a*Math.PI/180))}" y2="${S(25*Math.sin(a*Math.PI/180))}" stroke="#5b6270" stroke-width="3"/>`).join('')+C(AX,0,2.5,'','#16181d'));
+  s+=G('phone','elec',R(98,-2,105.4,160,'','#1b1f27',`rx="1.5"`)+R(105.4,40,106.4,60,'','#555',''));
+  s+=G('esp','elec',R(30,65.2,86,72,'','#f2f2f2',`${ED} rx="1"`)+R(5,65.2,68,74,'','#1b1f27',`rx="1"`)+R(68,65.2,74,70,'','#9aa3af','')+`<text x="18" y="-67" font-size="4.6" fill="#fff">ESP32</text>`);
+  s+=G('usf','elec',R(96,15,97.6,60,'','#1f5fbf','')+R(97.6,20,109.6,36,'','#c9ced6',`${ED} rx="1"`)+R(97.6,39,109.6,55,'','#c9ced6',`${ED} rx="1"`));
+  // dimension: wheel to phone top
+  s+=`<g class="num" opacity=".9"><line x1="-36" y1="-160" x2="-36" y2="32.5" stroke="currentColor" stroke-width=".5"/><line x1="-39" y1="-160" x2="-33" y2="-160" stroke="currentColor" stroke-width=".5"/><line x1="-39" y1="32.5" x2="-33" y2="32.5" stroke="currentColor" stroke-width=".5"/><text transform="translate(-38,-64) rotate(-90)" font-size="5" text-anchor="middle" fill="currentColor">ارتفاع حدود ۱۹ سانت</text></g>`;
+  // callouts
+  s+=call(1,40,95,40,62)+call(2,-22,50,15,40)+call(3,-22,14,24,13)+call(4,-22,-12,0,0)+call(6,10,95,20,64.5)+call(12,30,108,40,73)+call(5,120,128,96.5,118)+call(9,120,150,104,150)+call(14,124,40,109,47)+call(11,120,12,90,30)+call(7,120,-22,86,-12)+call(8,-22,-26,8,-8)+call(10,10,-46,25,12)+call(13,70,130,82,112)+call(15,-30,72,-13,51);
+  return s;}
+
+/* ---------- front view: lateral L (robot right = viewer left), y up ---------- */
+function front(){
+  const Y='#f5c518',RD='#e5322d',B='#1d6fe0';
+  let s=`<line x1="-112" y1="32.5" x2="112" y2="32.5" stroke="currentColor" stroke-width=".8" opacity=".5"/>`;
+  s+=`<text x="-108" y="40" font-size="5.5" fill="currentColor">راستِ ربات</text><text x="108" y="40" font-size="5.5" text-anchor="end" fill="currentColor">چپِ ربات</text>`;
+  s+=G('batt','elec',R(-40,2.2,40,44.2,'','#3b8f5a',`${ED} ${DASH} rx="2"`),true);
+  s+=G('l298','elec',R(-21.5,8,21.5,51,'','#c0392b',`${ED} ${DASH}`),true);
+  s+=G('usr','elec',R(47.5,15,67.5,60,'','none',`stroke="currentColor" stroke-width=".6" ${DASH}`),true);
+  s+=G('rod','kit',[0,60].map(y=>R(-56,y-2.1,56,y+2.1,'','#9aa3af',ED)+R(-56,y-3.5,-52,y+3.5,'','#7d8591','')+R(52,y-3.5,56,y+3.5,'','#7d8591','')).join(''));
+  s+=G('beam','kit',R(-47.5,-5,-42.5,65,'',Y,ED)+R(42.5,-5,47.5,65,'',Y,ED));
+  s+=G('lb','kit',[-1,1].map(d=>R(d*42.5,-5,d*36.5,25,'',RD,ED)+R(d*42.5,35,d*36.5,65,'',RD,ED)).join(''));
+  s+=G('deck','kit',R(-50,62.2,50,65.2,'','#d9c9a8',ED));
+  s+=G('esp','elec',R(-48,65.2,-15,74,'','#1b1f27','rx="1"')+R(10,65.2,48,73,'','#f2f2f2',`${ED} rx="1"`));
+  s+=G('motor','elec',R(-66.3,-11.25,-47.5,11.25,'','#f0b429',`${ED} rx="2"`)+R(47.5,-11.25,66.3,11.25,'','#f0b429',`${ED} rx="2"`)+R(-70,-3,-66.3,3,'','#e9e9e9',ED)+R(66.3,-3,70,3,'','#e9e9e9',ED));
+  s+=G('wheel','kit',R(-96,-32.5,-70,32.5,'','#24272e','rx="6"')+R(96,-32.5,70,32.5,'','#24272e','rx="6"')+R(-88,-9,-78,9,'','#5b6270','')+R(78,-9,88,9,'','#5b6270',''));
+  s+=G('plate','kit',R(-45,-5,45,120,'','#d9c9a8',`${ED} rx="2"`));
+  s+=G('phone','elec',R(-38.3,-2,38.3,160,'','#1b1f27','rx="7"')+R(-35.3,2,35.3,156,'','#0d2b4f','rx="5"')+R(-20,100,-8,122,'','#e8f2ff','rx="6"')+R(8,100,20,122,'','#e8f2ff','rx="6"')+`<path d="M-12,-78 Q0,-70 12,-78" stroke="#e8f2ff" stroke-width="2.4" fill="none" stroke-linecap="round"/>`+C(0,151,1.6,'','#333'));
+  s+=G('usf','elec',R(-67.5,15,-47.5,60,'','#1f5fbf',ED)+C(-57.5,28,7.5,'','#c9ced6',ED)+C(-57.5,47,7.5,'','#c9ced6',ED)+C(-57.5,28,4,'','#7d8591','')+C(-57.5,47,4,'','#7d8591',''));
+  s+=G('servo','elec',R(47.5,25,67.5,65,'','#2b2f38',ED)+R(67.5,52,71,58,'','#f2f2f2','')+R(71,52,75,115,'',B,`${ED} rx="1.5"`));
+  // dimensions
+  s+=`<g class="num"><line x1="-42.5" y1="14" x2="42.5" y2="14" stroke="currentColor" stroke-width=".5"/><line x1="-42.5" y1="10" x2="-42.5" y2="18" stroke="currentColor" stroke-width=".5"/><line x1="42.5" y1="10" x2="42.5" y2="18" stroke="currentColor" stroke-width=".5"/><text x="0" y="11" font-size="5.2" text-anchor="middle" fill="currentColor">فاصله‌ی داخلی ۸۵ میلی‌متر</text></g>`;
+  s+=call(1,-104,52,-45,45)+call(3,-90,85,-39,55)+call(4,-90,-14,-54,0)+call(5,-56,118,-42,110)+call(9,-56,140,-30,140)+call(14,-104,30,-67,30)+call(7,-104,-26,-90,-20)+call(8,-60,-26,-57,-6)+call(13,96,118,75,110)+call(6,96,74,49,64)+call(12,96,88,40,71)+call(15,96,42,67.5,42)+call(10,-20,-26,-10,10)+call(11,20,-26,10,30);
+  return s;}
+
+const sideEl=document.getElementById('side'),frontEl=document.getElementById('front');
+sideEl.innerHTML=side();frontEl.innerHTML=front();
+document.getElementById('legend').innerHTML=NAMES.slice(1).map((n,i)=>`<li><span class="nb${KITNUM.has(i+1)?' k':''}">${(i+1).toLocaleString('fa-IR')}</span>${n}</li>`).join('');
+
+/* layer chips */
+for(const b of document.querySelectorAll('#layerChips .chip')){
+  b.addEventListener('click',()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);document.body.classList.toggle('no'+b.dataset.l,!on);});
+}
+/* steps */
+const stepsEl=document.getElementById('steps');
+stepsEl.innerHTML=STEPS.map((s,i)=>`<li tabindex="0" data-i="${i}"><div><b>${s.t}</b><p>${s.d}</p></div></li>`).join('');
+let curStep=-1;
+const showStep=i=>{curStep=(curStep===i)?-1:i;
+  for(const li of stepsEl.children)li.setAttribute('aria-current',+li.dataset.i===curStep);
+  for(const svg of [sideEl,frontEl]){svg.classList.toggle('focusing',curStep>=0);
+    for(const g of svg.querySelectorAll('[data-k]'))g.classList.toggle('on',curStep>=0&&STEPS[curStep].k.includes(g.dataset.k));}};
+stepsEl.addEventListener('click',e=>{const li=e.target.closest('li');if(li)showStep(+li.dataset.i)});
+stepsEl.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const li=e.target.closest('li');if(li){e.preventDefault();showStep(+li.dataset.i)}}});
+document.querySelector('#bom tbody').innerHTML=BOM.map(r=>`<tr><td class="n">${r[0]}</td><td>${r[3]?`<span class="sq" style="background:var(--${r[3]})"></span> `:''}${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+
+/* ---------- wiring data ---------- */
+const COL={red:['#d7263d','قرمز'],black:['#1d1d1f','مشکی'],orange:['#f28c28','نارنجی'],purple:['#7b4fd6','بنفش'],brown:['#8a5a2b','قهوه‌ای'],yellow:['#f2c230','زرد'],green:['#2a9d4b','سبز'],blue:['#2563eb','آبی'],white:['#ffffff','سفید'],grey:['#8c939d','خاکستری'],usb:['#7b4fd6','کابل USB'],res:['#c8a46a','مقاومت']};
+const GRP={p:['برق مثبت','#d7263d'],g:['زمین','var(--gnd)'],m:['موتور','#8c939d'],s:['سیگنال','#2563eb'],u:['USB','#7b4fd6'],r:['مقاومت روی بردبرد','#c8a46a']};
+const J1=['3V3','3V3·2','RST','GPIO 4','GPIO 5','GPIO 6','GPIO 7','GPIO 15','GPIO 16','GPIO 17','GPIO 18','GPIO 8','GPIO 3','GPIO 46','GPIO 9','GPIO 10','GPIO 11','GPIO 12','GPIO 13','GPIO 14','5V','GND·J1'];
+const J3=['GND·J3','TX 43','RX 44','GPIO 1','GPIO 2','GPIO 42','GPIO 41','GPIO 40','GPIO 39','GPIO 38','GPIO 37','GPIO 36','GPIO 35','GPIO 0','GPIO 45','GPIO 48','GPIO 47','GPIO 21','GPIO 20','GPIO 19','GND','GND'];
+const COMP={
+ charger:{n:'ماژول شارژ Type-C',s:'2S، خروجی 8.4V',x:100,y:70,p:['OUT+','OUT−'],note:'ورودی Type-C آن فقط برای شارژر دیواری است.'},
+ bms:{n:'BMS 2S',s:'محافظ شارژ و دشارژ',x:100,y:200,p:['B−','BM','B+','P+','P−']},
+ battery:{n:'جاباتری 2S2P',s:'۴ سلول ۳٫۷ ولت',x:100,y:330,p:['B−','BM','B+'],note:'قبل از موازی کردن، ولتاژ سلول‌ها را با مولتی‌متر یکی کن (اختلاف کمتر از ۰٫۱ ولت).'},
+ sw:{n:'کلید',s:'روشن / خاموش',x:290,y:115,p:['پایه ۱','پایه ۲']},
+ motorL:{n:'موتور چپ',s:'TT',x:420,y:60,p:['+','−']},
+ motorR:{n:'موتور راست',s:'TT',x:600,y:60,p:['+','−']},
+ l298n:{n:'درایور L298N',s:'موتورها',x:510,y:200,w:170,p:['OUT1','OUT2','+12V','GND','+5V','ENA','IN1','IN2','IN3','IN4','ENB','OUT3','OUT4'],note:'جامپرهای ENA و ENB را بردار. جامپر 5V-EN بماند. به پایه‌ی +5V هیچ سیمی وصل نکن. زیر پیچ GND سه سیم و زیر +12V دو سیم می‌رود.'},
+ buck:{n:'مبدل باک',s:'۶ ولت برای سروو',x:290,y:330,p:['IN+','IN−','OUT+','OUT−'],note:'قبل از وصل کردن سروو، خروجی را با مولتی‌متر روی ۶ ولت تنظیم کن.'},
+ servo:{n:'سروو MG996R',s:'بازوی بلندشدن',x:510,y:330,p:['GND (قهوه‌ای)','V+ (قرمز)','SIG (نارنجی)']},
+ esp:{n:'ESP32-S3',s:'DevKitC-1',x:800,y:330,w:160,h:120,p:[...J1,...J3,'USB']},
+ phone:{n:'گوشی',s:'S25 FE',x:800,y:140,p:['USB-C']},
+ bb:{n:'بردبرد کوچک',s:'ریل‌ها و مقسم‌ها',x:520,y:520,w:170,p:['ریل GND','ریل 5V','مقسم جلو IN','مقسم جلو OUT','مقسم عقب IN','مقسم عقب OUT'],note:'یک ریل منفی = GND، یک ریل مثبت = 5V. هر مقسم: مقاومت ۱k بین IN و OUT، و ۲k بین OUT و ریل GND.'},
+ touch:{n:'تاچ TTP223',s:'روشن/خاموش بالانس',x:922,y:505,w:140,p:['VCC','I/O','GND'],note:'ترتیب پایه‌ها روی بردهای مختلف فرق دارد؛ به نوشته‌ی روی برد نگاه کن.'},
+ usF:{n:'اولتراسونیک جلو',s:'HC-SR04',x:690,y:610,p:['VCC','TRIG','ECHO','GND']},
+ usR:{n:'اولتراسونیک عقب',s:'HC-SR04',x:880,y:620,p:['VCC','TRIG','ECHO','GND']}
+};
+const W=[
+ [1,'battery','B−','bms','B−','black','g','منفی دسته‌ی پایین'],
+ [2,'battery','BM','bms','BM','yellow','p','نقطه‌ی وسط دو دسته (سیم بالانس)'],
+ [3,'battery','B+','bms','B+','red','p','مثبت دسته‌ی بالا'],
+ [4,'charger','OUT+','bms','P+','red','p',''],
+ [5,'charger','OUT−','bms','P−','black','g',''],
+ [6,'bms','P+','sw','پایه ۱','red','p',''],
+ [7,'sw','پایه ۲','l298n','+12V','red','p','سیم ضخیم'],
+ [8,'bms','P−','l298n','GND','black','g','سیم ضخیم'],
+ [9,'l298n','+12V','buck','IN+','red','p','زیر همان پیچ ترمینال'],
+ [10,'l298n','GND','buck','IN−','black','g','زیر همان پیچ ترمینال'],
+ [11,'buck','OUT+','servo','V+ (قرمز)','orange','p','۶ ولت'],
+ [12,'buck','OUT−','servo','GND (قهوه‌ای)','black','g',''],
+ [13,'l298n','OUT1','motorL','+','grey','m','سیم خود موتور'],
+ [14,'l298n','OUT2','motorL','−','grey','m','سیم خود موتور'],
+ [15,'l298n','OUT3','motorR','+','grey','m','سیم خود موتور'],
+ [16,'l298n','OUT4','motorR','−','grey','m','اگر چرخی برعکس چرخید، در کد عوضش کن'],
+ [17,'esp','GPIO 4','l298n','ENA','yellow','s','جامپر ENA را بردار'],
+ [18,'esp','GPIO 5','l298n','IN1','green','s',''],
+ [19,'esp','GPIO 6','l298n','IN2','blue','s',''],
+ [20,'esp','GPIO 15','l298n','IN3','green','s',''],
+ [21,'esp','GPIO 16','l298n','IN4','blue','s',''],
+ [22,'esp','GPIO 7','l298n','ENB','yellow','s','جامپر ENB را بردار'],
+ [23,'l298n','GND','esp','GND·J3','black','g','زمین مشترک؛ بدون این سیم موتورها فرمان نمی‌گیرند'],
+ [24,'esp','GPIO 18','servo','SIG (نارنجی)','white','s',''],
+ [25,'esp','GPIO 10','usF','TRIG','grey','s',''],
+ [26,'usF','ECHO','bb','مقسم جلو IN','white','s','۵ ولت؛ مستقیم به ESP نرود'],
+ [27,'bb','مقسم جلو OUT','esp','GPIO 11','white','s','حالا ۳٫۳ ولت است'],
+ [28,'esp','GPIO 13','usR','TRIG','grey','s',''],
+ [29,'usR','ECHO','bb','مقسم عقب IN','white','s','۵ ولت؛ مستقیم به ESP نرود'],
+ [30,'bb','مقسم عقب OUT','esp','GPIO 14','white','s','حالا ۳٫۳ ولت است'],
+ [31,'esp','GPIO 12','touch','I/O','yellow','s',''],
+ [32,'esp','5V','bb','ریل 5V','purple','p','این ۵ ولت از گوشی می‌آید'],
+ [33,'bb','ریل 5V','usF','VCC','purple','p',''],
+ [34,'bb','ریل 5V','usR','VCC','purple','p',''],
+ [35,'esp','3V3','touch','VCC','brown','p',''],
+ [36,'esp','GND·J1','bb','ریل GND','black','g',''],
+ [37,'bb','ریل GND','usF','GND','black','g',''],
+ [38,'bb','ریل GND','usR','GND','black','g',''],
+ [39,'bb','ریل GND','touch','GND','black','g',''],
+ [40,'phone','USB-C','esp','USB','usb','u','کابل Type-C کوتاه؛ اگر کار نکرد با تبدیل OTG'],
+ ['R1','bb','مقسم جلو IN','bb','مقسم جلو OUT','res','r','مقاومت ۱ کیلواهم'],
+ ['R2','bb','مقسم جلو OUT','bb','ریل GND','res','r','مقاومت ۲ کیلواهم'],
+ ['R3','bb','مقسم عقب IN','bb','مقسم عقب OUT','res','r','مقاومت ۱ کیلواهم'],
+ ['R4','bb','مقسم عقب OUT','bb','ریل GND','res','r','مقاومت ۲ کیلواهم']
+];
+const pinLabel=p=>p.replace('·J1','').replace('·J3','').replace('·2','');
+const where=(c,p)=>`<bdi>${COMP[c].n}</bdi> · <bdi>${pinLabel(p)}</bdi>`;
+const sw=w=>`<span class="wire"><i style="background:${COL[w[5]][0]}"></i><span class="wn">${w[0]}</span></span>`;
+
+/* ---------- state ---------- */
+let done={};try{done=JSON.parse(localStorage.getItem('robotWiresDone')||'{}')||{}}catch(e){done={}}
+const save=()=>{try{localStorage.setItem('robotWiresDone',JSON.stringify(done))}catch(e){}};
+let grpOn=new Set(Object.keys(GRP)),selComp='esp',hotWire=null;
+
+/* ---------- group chips ---------- */
+const gc=document.getElementById('grpChips');
+gc.innerHTML=Object.entries(GRP).map(([k,v])=>`<button class="chip" aria-pressed="true" data-g="${k}"><span class="sw" style="background:${v[1]}"></span>${v[0]}</button>`).join('');
+gc.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.g;
+  if(grpOn.has(k))grpOn.delete(k);else grpOn.add(k);b.setAttribute('aria-pressed',grpOn.has(k));renderDiagram();renderTable();});
+
+/* ---------- block diagram ---------- */
+const bd=document.getElementById('bd');
+function renderDiagram(){
+  const bundles={};
+  for(const w of W){if(w[1]===w[3])continue;const key=[w[1],w[3]].sort().join('|')+'|'+w[6];(bundles[key]||(bundles[key]={a:w[1],b:w[3],g:w[6],ws:[]})).ws.push(w);}
+  const byPair={};for(const k in bundles){const b=bundles[k];const pk=[b.a,b.b].sort().join('|');(byPair[pk]||(byPair[pk]=[])).push(b);}
+  let e='',bad='';
+  for(const pk in byPair){const list=byPair[pk];list.forEach((b,i)=>{
+    const [pa,pb]=pk.split('|'),A=COMP[pa],B=COMP[pb],dx=B.x-A.x,dy=B.y-A.y,len=Math.hypot(dx,dy)||1,off=(i-(list.length-1)/2)*11,ox=-dy/len*off,oy=dx/len*off;
+    const x1=A.x+ox,y1=A.y+oy,x2=B.x+ox,y2=B.y+oy,t=.5+(i-(list.length-1)/2)*.2,mx=x1+(x2-x1)*t,my=y1+(y2-y1)*t;
+    const vis=grpOn.has(b.g),touch=b.a===selComp||b.b===selComp,hot=hotWire&&b.ws.some(w=>w[0]===hotWire);
+    const cls='edge'+((!vis||(selComp&&!touch&&!hot))?' dim':'')+(hot?' hot':'');
+    e+=`<g class="${cls}"><line x1="${S(x1)}" y1="${S(y1)}" x2="${S(x2)}" y2="${S(y2)}" stroke="${GRP[b.g][1]}" stroke-width="${b.g==='p'||b.g==='g'?6:4}" stroke-linecap="round"/></g>`;
+    bad+=`<g class="${cls} badge"><circle cx="${S(mx)}" cy="${S(my)}" r="14" stroke="${GRP[b.g][1]}"/><text x="${S(mx)}" y="${S(my+5)}" text-anchor="middle">${b.ws.length.toLocaleString('fa-IR')}</text></g>`;});}
+  let nd='';
+  for(const [id,c] of Object.entries(COMP)){const w=c.w||150,h=c.h||58;const rel=!selComp||id===selComp||W.some(x=>(x[1]===selComp&&x[3]===id)||(x[3]===selComp&&x[1]===id));
+    nd+=`<g class="node${id===selComp?' sel':''}${rel?'':' dim'}" data-c="${id}" tabindex="0" role="button" aria-label="${c.n}"><rect x="${c.x-w/2}" y="${c.y-h/2}" width="${w}" height="${h}" rx="12"/><text direction="rtl" x="${c.x}" y="${c.y-(h>60?14:3)}" text-anchor="middle" font-size="19" font-weight="800">${c.n}</text><text direction="rtl" x="${c.x}" y="${c.y+(h>60?12:20)}" text-anchor="middle" font-size="15" fill="currentColor" opacity=".7">${c.s}</text>${id==='esp'?`<text direction="rtl" x="${c.x}" y="${c.y+36}" text-anchor="middle" font-size="14" opacity=".7">برقش از گوشی</text>`:''}</g>`;}
+  bd.innerHTML=e+bad+nd;}
+bd.addEventListener('click',e=>{const n=e.target.closest('.node');if(n){selComp=n.dataset.c;hotWire=null;renderAll();}});
+bd.addEventListener('keydown',e=>{const n=e.target.closest('.node');if(n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();selComp=n.dataset.c;renderAll();bd.querySelector(`[data-c="${selComp}"]`)?.focus();}});
+
+/* ---------- component pin card ---------- */
+const pc=document.getElementById('pcard');
+const wiresAt=(c,p)=>W.filter(w=>(w[1]===c&&w[2]===p)||(w[3]===c&&w[4]===p));
+function other(w,c,p){return (w[1]===c&&w[2]===p)?[w[3],w[4]]:[w[1],w[2]];}
+function renderCard(){
+  const c=COMP[selComp];let h=`<h3>${c.n} <span style="color:var(--mut);font-weight:400;font-size:15px">${c.s}</span></h3>`;
+  if(c.note)h+=`<p class="note" style="margin-top:4px">${c.note}</p>`;
+  if(selComp==='esp'){
+    const cell=(p,side)=>{const ws=wiresAt('esp',p);const w=ws[0];
+      const pill=`<span class="pn${w?' u':''}" style="${w?`background:${COL[w[5]][0]};color:${w[5]==='white'||w[5]==='yellow'?'#16181d':'#fff'}`:''}">${pinLabel(p)}</span>`;
+      const d=w?`<span class="d ${side}">${sw(w)} ← ${where(...other(w,'esp',p))}</span>`:`<span class="d ${side}" style="opacity:.4">—</span>`;
+      return side==='l'?d+pill:pill+d;};
+    h+=`<p style="margin:0 0 8px;font-size:14px;color:var(--mut)">برد از رو، USB پایین. ستون چپ = J1، ستون راست = J3. فقط پایه‌های رنگی سیم دارند.</p><div class="hdr">`;
+    for(let i=0;i<22;i++){h+=cell(J1[i],'l')+(i===0?'<div class="brd">ESP32-S3</div>':'')+cell(J3[i],'r');}
+    h+=`</div><div class="pins esplist">`+[...J1,...J3].flatMap(p=>wiresAt('esp',p).map(w=>`<div class="pin"><code>${pinLabel(p)}</code>${sw(w)}<span>${where(...other(w,'esp',p))}<small>${w[7]}</small></span></div>`)).join('')+'</div>';
+    const u=wiresAt('esp','USB')[0];
+    h+=`<div class="pin" style="margin-top:8px"><code>USB</code>${sw(u)}<span>${where(...other(u,'esp','USB'))}<small>${u[7]}</small></span></div>`;
+  }else{
+    h+='<div class="pins">'+c.p.map(p=>{const ws=wiresAt(selComp,p);
+      if(!ws.length)return `<div class="pin free"><code>${pinLabel(p)}</code><span></span><span>${p==='+5V'?'وصل نکن':'—'}</span></div>`;
+      return ws.map((w,i)=>`<div class="pin"><code>${i?'″':pinLabel(p)}</code>${sw(w)}<span>${w[1]===w[3]?w[7]+' تا '+pinLabel(other(w,selComp,p)[1]):where(...other(w,selComp,p))}<small>${w[1]===w[3]?'':w[7]}</small></span></div>`).join('');}).join('')+'</div>';}
+  pc.innerHTML=h;}
+
+/* ---------- checklist ---------- */
+const tb=document.querySelector('#wt tbody');
+function renderTable(){
+  tb.innerHTML=W.filter(w=>grpOn.has(w[6])).map(w=>`<tr data-w="${w[0]}" class="${done[w[0]]?'done':''}${hotWire===w[0]?' hot':''}"><td data-l="انجام شد"><input type="checkbox" id="cb-${w[0]}" aria-label="سیم ${w[0]}" ${done[w[0]]?'checked':''}></td><td data-l="سیم">${sw(w)} <span style="color:var(--mut);font-size:13px">${COL[w[5]][1]}</span></td><td data-l="از">${where(w[1],w[2])}</td><td data-l="به">${where(w[3],w[4])}</td><td data-l="نکته">${w[7]}</td></tr>`).join('');
+  const n=W.length,k=W.filter(w=>done[w[0]]).length;
+  document.getElementById('pbar').style.width=(k/n*100)+'%';
+  document.getElementById('ptext').textContent=`${k.toLocaleString('fa-IR')} از ${n.toLocaleString('fa-IR')} انجام شد`;}
+tb.addEventListener('change',e=>{const cb=e.target;if(cb.type!=='checkbox')return;const id=cb.closest('tr').dataset.w;const key=isNaN(+id)?id:+id;
+  if(cb.checked)done[key]=1;else delete done[key];save();renderTable();});
+tb.addEventListener('mouseover',e=>{const tr=e.target.closest('tr');if(!tr)return;const id=tr.dataset.w;const key=isNaN(+id)?id:+id;if(hotWire!==key){hotWire=key;renderDiagram();for(const r of tb.rows)r.classList.toggle('hot',r.dataset.w==id);}});
+tb.addEventListener('click',e=>{if(e.target.type==='checkbox')return;const tr=e.target.closest('tr');if(!tr)return;const id=tr.dataset.w;hotWire=isNaN(+id)?id:+id;renderDiagram();for(const r of tb.rows)r.classList.toggle('hot',r.dataset.w==id);});
+tb.addEventListener('mouseleave',()=>{hotWire=null;renderDiagram();for(const r of tb.rows)r.classList.remove('hot');});
+const rs=document.getElementById('reset');let armT=0;
+rs.addEventListener('click',()=>{if(!rs.classList.contains('arm')){rs.classList.add('arm');rs.textContent='مطمئنی؟ دوباره بزن';clearTimeout(armT);armT=setTimeout(()=>{rs.classList.remove('arm');rs.textContent='پاک کردن تیک‌ها'},3000);return;}
+  done={};save();rs.classList.remove('arm');rs.textContent='پاک کردن تیک‌ها';renderTable();});
+
+function renderAll(){renderDiagram();renderCard();renderTable();}
+renderAll();
+
+/* ---------- tabs via hash ---------- */
+const route=()=>{const v=location.hash==='#wiring'?'wiring':'structure';
+  for(const id of ['structure','wiring']){document.getElementById('v-'+id).hidden=id!==v;document.getElementById('t-'+id).setAttribute('aria-selected',id===v);}};
+window.addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
