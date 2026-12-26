@@ -16,10 +16,41 @@ const MIN_PASS = 12;
 const LEVELS = [0 => 'هر دو دوره', 1 => 'متوسطه اول', 2 => 'متوسطه دوم'];
 const SEASONS = ['' => 'بدون فصل', 'spring' => 'بهار', 'summer' => 'تابستان', 'autumn' => 'پاییز', 'winter' => 'زمستان'];
 const STATES = ['' => 'نشان نده', 'open' => 'ثبت‌نام باز است', 'soon' => 'به‌زودی', 'full' => 'تکمیل شد', 'done' => 'پایان یافته'];
-const TEXTS = [
-    'levels_lead' => ['جملهٔ بالای صفحه', 'از پایهٔ هفتم تا دوازدهم در خدمت دانش‌آموزان پسر هستیم.'],
-    'level1' => ['متوسطه اول', 'علاوه بر درس‌های مدرسه، هر فصل کلاس مهارتی داریم. نمرهٔ مهارت هر ماه ثبت می‌شود و خانواده‌ها می‌توانند آن را در سامانه ببینند.'],
-    'level2' => ['متوسطه دوم', 'هر سه رشته را داریم، ولی بیشترین تمرکز ما روی ریاضی است. دانش‌آموزان ریاضی، درس اقتصاد و مدیریت هم می‌خوانند.'],
+// تنظیمات قابل ویرایش از پنل: کلید => [عنوان، مقدار اولیه، نوع، راهنما]
+const SETTINGS = [
+    'متن دوره‌ها و معرفی' => [
+        'levels_lead' => ['جملهٔ بالای صفحهٔ دوره‌ها', 'از پایهٔ هفتم تا دوازدهم در خدمت دانش‌آموزان پسر هستیم.', 'area', ''],
+        'level1' => ['متوسطه اول', 'علاوه بر درس‌های مدرسه، هر فصل کلاس مهارتی داریم. نمرهٔ مهارت هر ماه ثبت می‌شود و خانواده‌ها می‌توانند آن را در سامانه ببینند.', 'area', ''],
+        'level2' => ['متوسطه دوم', 'هر سه رشته را داریم، ولی بیشترین تمرکز ما روی ریاضی است. دانش‌آموزان ریاضی، درس اقتصاد و مدیریت هم می‌خوانند.', 'area', ''],
+        'about' => ['دربارهٔ مدرسه', "دبیرستان اقتصاد یک مدرسهٔ پسرانه در جنوب اصفهان است و به مجموعهٔ اصفهان سیتی سنتر وابسته است.\n\nمدرسه کنار سازمان فنی و حرفه‌ای استان قرار دارد و دانش‌آموزان از کارگاه‌ها و آزمایشگاه‌های آن هم استفاده می‌کنند. خط شمال به جنوب مترو هم نزدیک مدرسه است.", 'area', 'هر پاراگراف را با یک خط خالی جدا کنید.'],
+        'video' => ['ویدیوی معرفی', '', 'video', 'نشانی ویدیو در آپارات، مثل https://www.aparat.com/v/abc12. خالی باشد، بخش ویدیو نشان داده نمی‌شود.'],
+    ],
+    'راه‌های تماس' => [
+        'phone' => ['تلفن', '03136703630', 'tel', ''],
+        'email' => ['ایمیل', 'info@eghtesadschool.ir', 'email', ''],
+        'address' => ['نشانی', 'اصفهان، خیابان هزار جریب، خیابان کارگر، جنب سازمان فنی و حرفه‌ای استان اصفهان', 'area', ''],
+        'map' => ['پیوند نقشه', 'https://www.google.com/maps/search/?api=1&query=%D8%AF%D8%A8%DB%8C%D8%B1%D8%B3%D8%AA%D8%A7%D9%86+%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF+%D8%A7%D8%B5%D9%81%D9%87%D8%A7%D9%86', 'url', 'می‌توانید پیوند مدرسه در نشان یا بلد را بگذارید.'],
+    ],
+    'پیام‌رسان و شبکه‌های اجتماعی' => [
+        'eitaa' => ['ایتا', '', 'url', 'هر کدام خالی باشد، در سایت دیده نمی‌شود.'], 'bale' => ['بله', '', 'url', ''], 'whatsapp' => ['واتساپ', '', 'url', ''],
+        'telegram' => ['تلگرام', '', 'url', ''], 'instagram' => ['اینستاگرام', '', 'url', ''], 'aparat' => ['کانال آپارات', '', 'url', ''],
+    ],
+    'سامانه‌های مدرسه' => [
+        'sys_online' => ['آموزش آنلاین', 'https://eghtesadschool.ir/', 'url', ''], 'sys_1' => ['سامانهٔ متوسطه اول', 'https://eghtesadschool.ir/', 'url', ''], 'sys_2' => ['سامانهٔ متوسطه دوم', 'https://eghtesadschool.ir/', 'url', ''],
+    ],
+    'خبرنامه' => [
+        'letter' => ['فرم عضویت در سایت نشان داده شود', '', 'check', 'فقط وقتی روشن کنید که کسی قرار است واقعاً خبرنامه بفرستد. نشانی‌ها در بخش «پیام‌ها» جمع می‌شوند.'],
+    ],
+];
+// محتوای فهرستی: هر نوع با فیلدهای خودش
+const KINDS = [
+    'news' => ['اخبار و نوشته‌ها', ['title' => 'عنوان', 'date' => 'تاریخ', 'sub' => 'خلاصهٔ یک‌خطی', 'body' => 'متن کامل', 'link' => 'پیوند بیرونی', 'image' => 'تصویر', 'alt' => 'توضیح تصویر'], 'اگر متن کامل بنویسید، خبر صفحهٔ خودش را دارد. وگرنه به پیوند بیرونی می‌رود.'],
+    'faq' => ['سؤال‌های متداول', ['title' => 'سؤال', 'body' => 'پاسخ'], ''],
+    'team' => ['همکاران مدرسه', ['title' => 'نام', 'sub' => 'سمت', 'body' => 'توضیح کوتاه', 'image' => 'عکس'], ''],
+    'work' => ['کارهای دانش‌آموزان', ['title' => 'عنوان', 'sub' => 'کلاس یا سال', 'body' => 'توضیح', 'link' => 'پیوند', 'image' => 'تصویر', 'alt' => 'توضیح تصویر'], 'نام کامل یا عکس دانش‌آموز را فقط با اجازهٔ خانواده بگذارید.'],
+    'voice' => ['نظر خانواده‌ها', ['title' => 'نام', 'sub' => 'نسبت، مثل پدر دانش‌آموز پایهٔ نهم', 'body' => 'متن نظر'], 'فقط نظر واقعی و با اجازهٔ گوینده.'],
+    'partner' => ['همکاران و حامیان', ['title' => 'نام', 'link' => 'سایت', 'image' => 'لوگو'], ''],
+    'permit' => ['مجوزها', ['title' => 'نام مجوز', 'sub' => 'شماره یا مرجع صدور', 'link' => 'پیوند استعلام', 'image' => 'تصویر'], ''],
 ];
 
 function e($s): string { return htmlspecialchars((string)$s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
@@ -63,14 +94,23 @@ function db(): PDO {
     if ($new) {
         $db->beginTransaction();
         $db->exec("CREATE TABLE admin(id INTEGER PRIMARY KEY CHECK(id=1), user TEXT NOT NULL, pass TEXT NOT NULL, totp TEXT, step INTEGER NOT NULL DEFAULT 0, ver INTEGER NOT NULL DEFAULT 1);
-            CREATE TABLE tries(ip TEXT NOT NULL, at INTEGER NOT NULL); CREATE INDEX tries_ip ON tries(ip, at);
+            CREATE TABLE tries(what TEXT NOT NULL, ip TEXT NOT NULL, at INTEGER NOT NULL); CREATE INDEX tries_ip ON tries(what, ip, at);
+            CREATE TABLE items(id INTEGER PRIMARY KEY, kind TEXT NOT NULL, title TEXT NOT NULL, sub TEXT NOT NULL DEFAULT '', body TEXT NOT NULL DEFAULT '', link TEXT NOT NULL DEFAULT '', image TEXT NOT NULL DEFAULT '',
+              alt TEXT NOT NULL DEFAULT '', date TEXT NOT NULL DEFAULT '', at INTEGER NOT NULL DEFAULT 0, shown INTEGER NOT NULL DEFAULT 1, pos INTEGER NOT NULL DEFAULT 0, gone INTEGER);
+            CREATE INDEX items_kind ON items(kind, pos);
+            CREATE TABLE messages(id INTEGER PRIMARY KEY, at INTEGER NOT NULL, name TEXT NOT NULL, phone TEXT NOT NULL, body TEXT NOT NULL, seen INTEGER NOT NULL DEFAULT 0);
+            CREATE TABLE subs(email TEXT PRIMARY KEY, at INTEGER NOT NULL);
+            CREATE TABLE hits(day TEXT NOT NULL, page TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY(day, page));
             CREATE TABLE log(id INTEGER PRIMARY KEY, at INTEGER NOT NULL, ip TEXT NOT NULL, what TEXT NOT NULL);
             CREATE TABLE texts(k TEXT PRIMARY KEY, v TEXT NOT NULL);
             CREATE TABLE courses(id INTEGER PRIMARY KEY, title TEXT NOT NULL, level INTEGER NOT NULL DEFAULT 0, season TEXT NOT NULL DEFAULT '', year INTEGER,
               teacher TEXT NOT NULL DEFAULT '', days TEXT NOT NULL DEFAULT '', hours TEXT NOT NULL DEFAULT '', capacity INTEGER, state TEXT NOT NULL DEFAULT '',
               note TEXT NOT NULL DEFAULT '', link TEXT NOT NULL DEFAULT '', shown INTEGER NOT NULL DEFAULT 1, top INTEGER NOT NULL DEFAULT 0, pos INTEGER NOT NULL DEFAULT 0, gone INTEGER)");
         $q = $db->prepare('INSERT INTO courses(title,level,season,year,link,top,pos) VALUES(?,?,?,?,?,?,?)');
-        foreach (require __DIR__ . '/seed.php' as $i => $r) $q->execute([...$r, $i]);
+        $seed = require __DIR__ . '/seed.php';
+        foreach ($seed['courses'] as $i => $r) $q->execute([$r['title'], $r['level'], $r['season'], $r['year'], $r['link'], $r['top'], $i]);
+        $q = $db->prepare('INSERT INTO items(kind,title,sub,body,link,date,at,pos) VALUES(?,?,?,?,?,?,?,?)');
+        foreach ($seed['items'] as $i => $r) $q->execute([$r['kind'], $r['title'], $r['sub'], $r['body'], $r['link'], $r['date'], time(), $i]);
         $db->commit();
     }
     umask($old); flock($lock, LOCK_UN); fclose($lock);
@@ -78,7 +118,15 @@ function db(): PDO {
 }
 function q(string $sql, array $a = []): PDOStatement { $s = db()->prepare($sql); $s->execute($a); return $s; }
 
-function text(string $k): string { $v = q('SELECT v FROM texts WHERE k=?', [$k])->fetchColumn(); return $v === false ? TEXTS[$k][1] : $v; }
+// مقدار یک تنظیم؛ اگر پایگاه داده در دسترس نباشد، مقدار اولیه.
+function set(string $k): string {
+    static $all;
+    if ($all === null) {
+        $all = []; foreach (SETTINGS as $g) foreach ($g as $n => $f) $all[$n] = $f[1];
+        try { $all = q('SELECT k,v FROM texts')->fetchAll(PDO::FETCH_KEY_PAIR) + $all; } catch (Throwable $x) { error_log((string)$x); }
+    }
+    return $all[$k];
+}
 function ip(): string { return $_SERVER['REMOTE_ADDR'] ?? '-'; }
 function note(string $what): void {
     q('INSERT INTO log(at,ip,what) VALUES(?,?,?)', [time(), ip(), $what]);
@@ -156,11 +204,12 @@ function pass_error(string $p, string $again, string $user): string {
     return hash_equals($p, $again) ? '' : 'تکرار گذرواژه با خودش یکی نیست.';
 }
 
-function too_many(): bool {
+function too_many(string $what = 'login', int $max = TRIES): bool {
     q('DELETE FROM tries WHERE at < ?', [time() - WINDOW]);
-    q('INSERT INTO tries VALUES(?,?)', [ip(), time()]); // پیش از بررسی ثبت می‌شود تا درخواست‌های همزمان هم شمرده شوند
-    return (int)q('SELECT COUNT(*) FROM tries WHERE ip=?', [ip()])->fetchColumn() > TRIES;
+    q('INSERT INTO tries VALUES(?,?,?)', [$what, ip(), time()]); // پیش از بررسی ثبت می‌شود تا درخواست‌های همزمان هم شمرده شوند
+    return (int)q('SELECT COUNT(*) FROM tries WHERE what=? AND ip=?', [$what, ip()])->fetchColumn() > $max;
 }
+function forgive(): void { q("DELETE FROM tries WHERE what='login' AND ip=?", [ip()]); }
 function login(string $user, string $pass, string $code): string {
     if (too_many()) { note('ورود بسته شد: تلاش زیاد'); return 'تلاش‌های ناموفق زیاد بود. لطفاً ۱۵ دقیقه دیگر دوباره امتحان کنید.'; }
     $u = admin();
@@ -170,7 +219,7 @@ function login(string $user, string $pass, string $code): string {
         $ok = $step && q('UPDATE admin SET step=? WHERE step<?', [$step, $step])->rowCount();
     }
     if (!$ok) { note('ورود ناموفق'); return 'نام کاربری، گذرواژه یا کد درست نیست.'; }
-    q('DELETE FROM tries WHERE ip=?', [ip()]);
+    forgive();
     if (password_needs_rehash($u['pass'], defined('PASSWORD_ARGON2ID') ? PASSWORD_ARGON2ID : PASSWORD_BCRYPT)) q('UPDATE admin SET pass=?', [pass_hash($pass)]);
     open_session($u); note('ورود');
     return '';
@@ -188,6 +237,58 @@ function check_reset(): void {
     if (is_file($f) && unlink($f)) { q('DELETE FROM admin'); note('حساب مدیر از روی هاست بازنشانی شد'); }
 }
 
+const BAD_URL = 'پیوند باید با https:// شروع شود.';
+function good_url(string $u): bool { return $u === '' || (preg_match('#^https?://[^\s<>"\']+$#iu', $u) && parse_url($u, PHP_URL_HOST)); }
+function aparat_id(string $u): string { return preg_match('#^https?://(?:www\.)?aparat\.com/v/([A-Za-z0-9]{3,20})(?:[/?].*)?$#', $u, $m) ? $m[1] : ''; }
+function phone_in(string $s): string { return preg_replace('/[\s\-()]+/', '', en($s)); }
+
+function item_in(string $kind, array $p): array { // [داده، خطاها]
+    $max = ['title' => 160, 'sub' => 200, 'body' => 20000, 'link' => 1000, 'alt' => 200, 'date' => 40]; $err = []; $c = [];
+    foreach (KINDS[$kind][1] as $k => $_) if ($k !== 'image') $c[$k] = str_in($p, $k, $max[$k]);
+    if ($c['title'] === '') $err['title'] = 'این مورد را بنویسید.';
+    if (isset($c['link']) && !good_url($c['link'])) $err['link'] = BAD_URL;
+    if (in_array($kind, ['faq', 'voice'], true) && $c['body'] === '') $err['body'] = 'این مورد را بنویسید.';
+    $c['shown'] = isset($p['shown']) ? 1 : 0;
+    return [$c, $err];
+}
+
+// تصویر از نو ساخته می‌شود؛ فایل اصلی، نامش و هر چیزی که در آن پنهان باشد هرگز ذخیره نمی‌شود.
+function uploads(): string { return dirname(__DIR__) . '/uploads'; }
+function image_in(array $f): array { // [نام فایل، خطا]
+    if (($f['error'] ?? 4) === UPLOAD_ERR_NO_FILE) return ['', ''];
+    if ($f['error'] === UPLOAD_ERR_INI_SIZE || ($f['size'] ?? 0) > 8 << 20) return ['', 'حجم تصویر باید کمتر از ۸ مگابایت باشد.'];
+    if ($f['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name'])) return ['', 'تصویر کامل بارگذاری نشد. دوباره امتحان کنید.'];
+    if (!function_exists('imagewebp')) return ['', 'افزونهٔ GD روی هاست فعال نیست.'];
+    $i = @getimagesize($f['tmp_name']);
+    if (!$i || !in_array($i[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) return ['', 'فقط تصویر JPG، PNG یا WebP پذیرفته می‌شود.'];
+    if ($i[0] * $i[1] > 24000000) return ['', 'ابعاد تصویر خیلی بزرگ است.'];
+    $im = @imagecreatefromstring((string)file_get_contents($f['tmp_name'])); if (!$im) return ['', 'این تصویر خراب است.'];
+    if ($i[2] === IMAGETYPE_JPEG && function_exists('exif_read_data')) { $r = [3 => 180, 6 => -90, 8 => 90][@exif_read_data($f['tmp_name'])['Orientation'] ?? 1] ?? 0; if ($r) $im = imagerotate($im, $r, 0); }
+    imagepalettetotruecolor($im); if (imagesx($im) > 1400) $im = imagescale($im, 1400);
+    imagealphablending($im, false); imagesavealpha($im, true);
+    $d = uploads(); if (!is_dir($d)) mkdir($d, 0755);
+    if (!is_file("$d/.htaccess")) file_put_contents("$d/.htaccess", "Options -Indexes -ExecCGI\nRemoveHandler .php .phtml .phar\n<FilesMatch \"(?<!\\.webp)$\">\n<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n</FilesMatch>\n");
+    $n = bin2hex(random_bytes(12)) . '.webp';
+    return imagewebp($im, "$d/$n", 82) ? [$n, ''] : ['', 'ذخیرهٔ تصویر ممکن نشد. اجازهٔ نوشتن پوشهٔ uploads را بررسی کنید.'];
+}
+function image_drop(string $n): void { if (preg_match('/^[0-9a-f]{24}\.webp$/', $n) && is_file(uploads() . "/$n")) unlink(uploads() . "/$n"); }
+
+// نسخهٔ پشتیبان بدون حساب مدیر
+function backup(string $to): void {
+    if (is_file($to)) return;
+    $src = glob(data_dir() . '/school-*.sqlite')[0]; $old = umask(0077);
+    db()->exec('BEGIN IMMEDIATE'); copy($src, "$to.tmp"); db()->exec('ROLLBACK');
+    $b = new PDO("sqlite:$to.tmp"); $b->exec('PRAGMA secure_delete=ON; DELETE FROM admin; DELETE FROM tries; DELETE FROM log; VACUUM'); $b = null;
+    rename("$to.tmp", $to); umask($old);
+}
+function daily(): void { // روزی یک نسخه، تا ۱۴ روز؛ و پاک شدن پیام‌های قدیمی‌تر از یک سال
+    $d = data_dir() . '/backups'; if (!is_dir($d)) mkdir($d, 0700);
+    $f = "$d/" . date('Y-m-d') . '.sqlite'; if (is_file($f)) return;
+    q('DELETE FROM messages WHERE at < ?', [time() - 365 * 86400]);
+    backup($f);
+    $all = glob("$d/*.sqlite"); sort($all); foreach (array_slice($all, 0, -14) as $x) unlink($x);
+}
+
 function course_in(array $p): array { // [داده، خطاها]
     $err = []; $c = ['title' => str_in($p, 'title', 120), 'teacher' => str_in($p, 'teacher', 80), 'days' => str_in($p, 'days', 80), 'hours' => str_in($p, 'hours', 60), 'note' => str_in($p, 'note', 1000), 'link' => str_in($p, 'link', 1000)];
     if ($c['title'] === '') $err['title'] = 'نام کلاس را بنویسید.';
@@ -198,7 +299,7 @@ function course_in(array $p): array { // [داده، خطاها]
         $v = en(str_in($p, $k, 10)); $c[$k] = $v === '' ? null : $v;
         if ($v !== '' && (!ctype_digit($v) || $v < $lo || $v > $hi)) $err[$k] = $m; elseif ($v !== '') $c[$k] = (int)$v;
     }
-    if ($c['link'] !== '' && (!preg_match('#^https?://[^\s<>"\']+$#iu', $c['link']) || !parse_url($c['link'], PHP_URL_HOST))) $err['link'] = 'پیوند باید با https:// شروع شود.';
+    if (!good_url($c['link'])) $err['link'] = BAD_URL;
     $c['shown'] = isset($p['shown']) ? 1 : 0; $c['top'] = isset($p['top']) ? 1 : 0;
     return [$c, $err];
 }

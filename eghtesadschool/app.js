@@ -1,95 +1,145 @@
 {
   const root = document.documentElement, $ = (s, p = document) => p.querySelector(s), $$ = (s, p = document) => [...p.querySelectorAll(s)];
   root.classList.add('js');
+  const main = $('main'), nav = $('nav'), drop = $('.drop'), tabs = $$('nav a');
+  const ease = 'cubic-bezier(.65,0,.35,1)', calm = matchMedia('(prefers-reduced-motion:reduce)'), live = location.protocol.startsWith('http') && !root.dataset.demo;
+  const base = document.body.dataset.base, wait = ms => new Promise(r => setTimeout(r, ms));
 
-  // Views: the address hash picks one, the tab bar's droplet slides to it.
-  const views = $$('.view'), tabs = $$('nav a');
-  const drop = $('.drop'), ease = 'cubic-bezier(.65,0,.35,1)', calm = matchMedia('(prefers-reduced-motion:reduce)');
-  const wait = ms => new Promise(r => setTimeout(r, ms));
-  views.forEach(v => [...v.children].forEach((c, n) => c.style.setProperty('--n', Math.min(n, 5))));
-  let at = -1, turn = 0;
-  const show = async () => {
-    const id = location.hash.slice(1), i = Math.max(0, views.findIndex(v => v.id === id)), from = at, mine = ++turn;
-    if (i === at) return;
-    at = i;
-    tabs.forEach((t, n) => n === i ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current'));
-    root.style.setProperty('--tab', i);
-    document.body.dataset.view = views[i].id;
-    if (from < 0) { views[i].classList.add('on'); return; }
-    if (!calm.matches) {
-      // the droplet stretches as it travels, then settles
-      drop.animate([
-        { transform: `translateX(${from * -100}%) scale(1,1)` },
-        { transform: `translateX(${(from + i) * -50}%) scale(${1 + Math.min(.5, Math.abs(i - from) * .22)},.86)` },
-        { transform: `translateX(${i * -100}%) scale(1,1)` }
-      ], { duration: 620 + Math.abs(i - from) * 60, easing: ease });
-      const old = $('.view.on'); old?.classList.add('out');
-      await wait(280);
-      if (mine !== turn) return;
-    }
-    views.forEach((v, n) => { v.classList.remove('out', 'in'); v.classList.toggle('on', n === i); });
-    if (!calm.matches) views[i].classList.add('in');
-    scrollTo({ top: 0, behavior: 'instant' });
-    $('h1,h2', views[i]).focus({ preventScroll: true });
+  // Pages are real addresses. Inside the site they are fetched and swapped, so the move stays smooth.
+  const cache = new Map();
+  const key = u => u.pathname + u.search;
+  const load = u => {
+    const k = key(u);
+    if (!cache.has(k)) cache.set(k, fetch(u, { headers: { accept: 'text/html' } }).then(async r => {
+      const d = new DOMParser().parseFromString(await r.text(), 'text/html'), v = $('.view', d);
+      if (!v) throw 0;
+      return { v, title: d.title, tab: $('nav', d).dataset.tab };
+    }).catch(e => { cache.delete(k); throw e; }));
+    return cache.get(k);
   };
+  const inside = a => {
+    if (!a || a.target || a.hasAttribute('download')) return null;
+    const u = new URL(a.href);
+    return u.origin === location.origin && u.pathname.startsWith(base) && !/^(admin|api|uploads|assets)\//.test(u.pathname.slice(base.length)) && !u.hash ? u : null;
+  };
+
+  let tab = nav.dataset.tab, turn = 0;
+  const slide = to => {
+    const from = tab; tab = to;
+    tabs.forEach((t, n) => String(n) === to ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current'));
+    nav.dataset.tab = to;
+    if (to === 'none') return;
+    root.style.setProperty('--tab', to);
+    if (from === 'none' || from === to || calm.matches) return;
+    // the droplet stretches as it travels, then settles
+    const a = +from, b = +to;
+    drop.animate([
+      { transform: `translateX(${a * -100}%) scale(1,1)` },
+      { transform: `translateX(${(a + b) * -50}%) scale(${1 + Math.min(.5, Math.abs(b - a) * .22)},.86)` },
+      { transform: `translateX(${b * -100}%) scale(1,1)` }
+    ], { duration: 620 + Math.abs(b - a) * 60, easing: ease });
+  };
+  const wake = v => { [...v.children].forEach((c, n) => c.style.setProperty('--n', Math.min(n, 5))); setup(v); };
+  const swap = async (get, y = 0) => {
+    const mine = ++turn, old = $('.view.on'), slow = setTimeout(() => root.classList.add('busy'), 350);
+    if (!calm.matches) old.classList.add('out');
+    try {
+      const [p] = await Promise.all([get(), calm.matches ? 0 : wait(280)]);
+      if (mine !== turn) return true;
+      const v = document.adoptNode(p.v.cloneNode(true));
+      v.classList.add('on'); if (!calm.matches) v.classList.add('in');
+      $$('.view.on').forEach(x => x.remove()); main.append(v);
+      document.title = p.title; document.body.dataset.view = v.dataset.page;
+      if (tab !== p.tab) slide(p.tab);
+      wake(v); scrollTo({ top: y, behavior: 'instant' }); mist();
+      $('h1', v).focus({ preventScroll: true }); count(v.dataset.page);
+      return true;
+    } catch { return false; } finally { clearTimeout(slow); if (mine === turn) root.classList.remove('busy'); }
+  };
+  const count = p => { if (live) navigator.sendBeacon?.(`${base}api/hit.php?p=${p}`); };
+
   // past the first screen the scene fades into mist, so headings stay readable
   const mist = () => root.classList.toggle('deep', scrollY > innerHeight * .3);
   addEventListener('scroll', mist, { passive: true });
-  mist();
-  addEventListener('hashchange', show);
-  show();
 
   // The focus ring is for keyboards; a tap or click never draws one.
   addEventListener('pointerdown', () => root.classList.add('tapped'), true);
   addEventListener('keydown', e => { if (e.key === 'Tab') root.classList.remove('tapped'); }, true);
 
-  // Skill lists filter
-  const seg = $$('.seg button');
-  const sift = () => {
-    const v = $('.seg [aria-pressed=true]').value;
-    $$('#classes .row').forEach(r => r.hidden = v !== 'all' && r.dataset.level !== v && r.dataset.level !== '0');
-  };
-  seg.forEach(b => b.addEventListener('click', () => { seg.forEach(x => x.setAttribute('aria-pressed', x === b)); sift(); }));
-
-  // Classes and texts from the admin panel. Without a server the lists in the page stay.
-  const fa = v => String(v ?? '').replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
-  const el = (tag, text, cls) => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n; };
-  const safe = u => /^https?:\/\//i.test(u) ? u : '';
-  const lines = c => [
-    [['', 'متوسطه اول', 'متوسطه دوم'][c.level], c.title.includes(c.season) && c.season ? '' : `${c.season} ${fa(c.year)}`.trim(), c.teacher].filter(Boolean).join('، '),
-    [c.days, fa(c.hours), c.capacity ? `ظرفیت ${fa(c.capacity)} نفر` : ''].filter(Boolean).join('، '), c.note].filter(Boolean);
-  const draw = ({ courses, texts }) => {
-    for (const n of $$('[data-text]')) if (texts?.[n.dataset.text]) n.textContent = texts[n.dataset.text];
-    if (!Array.isArray(courses)) return;
-    const top = courses.find(c => c.top), card = $('#top-class');
-    card.hidden = !top;
-    if (top) {
-      card.replaceChildren(el('h3', fa(top.title)), ...lines(top).map(t => el('p', t)));
-      if (safe(top.link)) { const a = el('a', top.state === 'open' ? 'ثبت‌نام' : 'دیدن برنامه', 'btn dark'); a.href = top.link; card.append(a); }
+  addEventListener('click', async e => {
+    const a = e.target.closest('a'), copy = e.target.closest('[data-copy]'), film = e.target.closest('[data-video]'), seg = e.target.closest('.seg button');
+    if (seg) {
+      $$('.seg button').forEach(x => x.setAttribute('aria-pressed', x === seg));
+      $$('#classes .row').forEach(r => r.hidden = seg.value !== 'all' && r.dataset.level !== seg.value && r.dataset.level !== '0');
+    } else if (copy) {
+      copy.dataset.label ??= copy.textContent;
+      try { await navigator.clipboard.writeText(copy.dataset.copy); copy.textContent = 'کپی شد'; } catch { copy.textContent = 'کپی نشد'; }
+      setTimeout(() => copy.textContent = copy.dataset.label, 1800);
+    } else if (film) {
+      // nothing is asked of Aparat until someone presses play
+      const f = Object.assign(document.createElement('iframe'), { src: film.dataset.video, allowFullscreen: true, title: 'ویدیوی معرفی دبیرستان اقتصاد' });
+      film.replaceWith(f);
+    } else if (a && live && !e.defaultPrevented && !e.button && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+      const u = inside(a);
+      if (!u) return;
+      e.preventDefault();
+      if (key(u) === key(location)) { scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      const n = tabs.findIndex(t => t.pathname === u.pathname); slide(n < 0 ? 'none' : String(n));
+      history.replaceState({ y: scrollY }, ''); history.pushState({ y: 0 }, '', u);
+      if (!await swap(() => load(u))) location.assign(u);
     }
-    $('#classes').replaceChildren(...courses.filter(c => c !== top).map(c => {
-      const link = safe(c.link), r = el(link ? 'a' : 'div', '', 'row'), s = el('span');
-      if (link) r.href = link;
-      r.dataset.level = c.level;
-      s.append(el('b', fa(c.title)), ...lines(c).map(t => el('small', t)));
-      r.append(s);
-      if (c.stateText) s.append(el('i', c.stateText, `state ${c.state}`));
-      if (link) r.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>');
-      return r;
-    }));
-    sift();
-  };
-  if (location.protocol.startsWith('http')) fetch('api/courses.php').then(r => r.ok && /json/.test(r.headers.get('content-type')) ? r.json() : null).then(d => d?.courses && draw(d)).catch(() => {});
-
-  // Copy buttons
-  $$('[data-copy]').forEach(b => {
-    const label = b.textContent;
-    b.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'کپی شد'; }
-      catch { b.textContent = 'کپی نشد'; }
-      setTimeout(() => b.textContent = label, 1800);
-    });
   });
+  if (live) {
+    history.scrollRestoration = 'manual';
+    addEventListener('popstate', async e => { const u = new URL(location); if (!await swap(() => load(u), e.state?.y ?? 0)) location.reload(); });
+    // start fetching as the finger lands
+    addEventListener('pointerdown', e => { const u = inside(e.target.closest?.('a')); if (u && key(u) !== key(location)) load(u).catch(() => {}); }, { passive: true });
+  }
+
+  // Forms: check while typing, show the wait, and say plainly what went wrong.
+  const rules = {
+    name: v => v.trim().length > 1 ? '' : 'نامتان را بنویسید.',
+    tel: v => /^(\+98|0098|0)\d{9,10}$/.test(v.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\s\-()]/g, '')) ? '' : 'شماره را کامل بنویسید، مثل ۰۹۱۳۱۲۳۴۵۶۷.',
+    body: v => v.trim().length > 4 ? '' : 'پیامتان را بنویسید.',
+    mail: v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? '' : 'ایمیل را کامل بنویسید، مثل name@example.com'
+  };
+  const check = i => { const m = rules[i.name]?.(i.value) ?? ''; $(`#${i.id}-e`).textContent = m; m ? i.setAttribute('aria-invalid', 'true') : i.removeAttribute('aria-invalid'); return !m; };
+  const setup = v => {
+    for (const f of $$('form', v)) {
+      const inputs = $$('input,textarea', f).filter(i => rules[i.name]), b = $('button', f), say = b.firstElementChild, label = say.textContent;
+      inputs.forEach(i => { i.addEventListener('blur', () => i.value && check(i)); i.addEventListener('input', () => i.hasAttribute('aria-invalid') && check(i)); });
+      f.addEventListener('submit', async e => {
+        e.preventDefault();
+        const bad = inputs.filter(i => !check(i));
+        if (bad.length) { bad[0].focus(); return; }
+        const tell = $('.alert', f) ?? $('.bad', f);
+        if (!live) { tell.textContent = 'این فقط پیش‌نمایش است. فرم بعد از نصب روی هاست کار می‌کند.'; return; }
+        if (b.ariaBusy === 'true') return;
+        b.ariaBusy = 'true'; say.textContent = 'در حال فرستادن'; tell.textContent = '';
+        try {
+          const r = await fetch(f.action, { method: 'POST', body: new URLSearchParams(new FormData(f)) });
+          if (f.id === 'letter') { const d = await r.json(); tell.textContent = d.message; tell.classList.toggle('good', r.ok); if (r.ok) f.reset(); }
+          else {
+            const d = new DOMParser().parseFromString(await r.text(), 'text/html'), done = $('.done', d), box = f.parentElement;
+            if (done) { box.replaceChildren(document.adoptNode(done)); $('h2', box).focus(); }
+            else { const er = $$('#msg .bad', d); if (!er.length) throw 0; tell.textContent = $('#msg .alert', d).textContent; er.forEach(x => { const o = $('#' + x.id, f); if (o) o.textContent = x.textContent; }); }
+          }
+        } catch { tell.textContent = 'ارتباط برقرار نشد. اینترنت را بررسی کنید و دوباره بفرستید.'; }
+        b.ariaBusy = 'false'; say.textContent = label;
+      });
+    }
+  };
+
+  if (tab !== 'none') root.style.setProperty('--tab', tab);
+  mist(); wake($('.view.on')); setup($('footer')); count(document.body.dataset.view);
+
+  // One-file preview: every page is already in the document and the hash picks one.
+  if (root.dataset.demo !== undefined) {
+    const all = new Map($$('template[data-id]').map(t => [t.dataset.id, t]));
+    const go = () => { const t = all.get(location.hash.slice(1) || 'home') ?? all.get('home'); return swap(async () => ({ v: t.content.firstElementChild, title: t.dataset.title, tab: t.dataset.tab })); };
+    addEventListener('hashchange', go);
+    if (location.hash.length > 1) go();
+  }
 
   // Liquid edge: bend the scene at the rim of the floating bars, as a lens does.
   // Only Chromium accepts an SVG filter in backdrop-filter; others keep the plain frost.

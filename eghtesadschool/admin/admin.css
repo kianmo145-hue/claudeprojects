@@ -78,11 +78,27 @@ legend{float:inline-start;width:100%;font-size:19px;font-weight:800;color:var(--
 .gate main{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
 .card{width:min(100%,430px);padding:32px 26px;border-radius:32px;background:rgba(250,251,253,.86);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:inset 0 1px 0 #fff,0 30px 60px -30px rgba(20,22,58,.6)}
 .card .mark{width:66px;height:60px;margin-bottom:14px}.card h1{margin-bottom:12px}.card>p{margin-bottom:16px}
+.badge{display:inline-grid;place-items:center;min-width:21px;height:21px;margin-inline-start:6px;padding:0 5px;border-radius:99px;background:var(--red);color:#fff;font:700 13px/1 Vazirmatn,sans-serif}
+.kinds{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 20px;padding:2px 16px}
+.kinds a{flex:none;padding:8px 18px;border-radius:99px;background:#fff;text-decoration:none;font-weight:600;font-size:15px;color:var(--soft);box-shadow:inset 0 0 0 1px var(--line)}
+.kinds a[aria-current]{background:var(--navy);color:#fff;box-shadow:none}
+.hint{margin:0 0 16px;color:var(--soft)}
+.empty+.hint,fieldset+.hint{margin-top:16px}
+.thumb{display:block;max-width:220px;max-height:160px;border-radius:16px}
+input[type=file]{padding:11px 14px}
+.msgs{display:grid;gap:12px;margin-bottom:22px}
+.msg{background:#fff;border-radius:26px;padding:20px 22px;display:grid;gap:10px;box-shadow:0 10px 30px -22px rgba(20,22,58,.5)}
+.msg.new{box-shadow:inset 0 0 0 2px var(--blue)}
+.msg>div:first-child{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:baseline}.msg small{color:var(--soft);font-size:14px;margin-inline-start:auto}
+.msg p{overflow-wrap:anywhere}.msg .acts{display:flex;gap:8px}.msg .acts button{min-height:44px;padding:6px 18px;font-size:15px}
+.letter form{margin-top:16px;max-width:420px}.letter form button{margin-top:10px}.narrow{max-width:420px;margin-top:14px}.narrow button{margin-top:14px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 16px}.nums div{background:#fff;border-radius:26px;padding:18px 20px}.nums dt{color:var(--soft);font-size:15px}.nums dd{margin:0;font-size:clamp(28px,7vw,44px);font-weight:800;color:var(--navy);line-height:1.4}
+table{width:100%;border-collapse:collapse}th,td{padding:11px 8px;text-align:start;border-bottom:1px solid var(--line)}tbody tr:last-child>*{border:0}tbody th{font-weight:600}
 dialog{border:0;border-radius:28px;padding:26px;width:min(92vw,380px);color:inherit}dialog::backdrop{background:rgba(20,22,58,.45)}dialog p{font-weight:650;margin-bottom:18px}dialog div{display:flex;gap:10px}dialog button{flex:1}
-@media(max-width:700px){header{gap:8px}.end{gap:0}header nav{order:3;width:100%}header nav a{flex:1;text-align:center;padding:9px 4px}}
+@media(max-width:900px){header{gap:8px}.end{gap:0}header nav{order:3;width:100%;overflow-x:auto;scrollbar-width:none}header nav a{flex:1 0 auto;text-align:center;padding:9px 14px}}
 @media(min-width:760px){.tools{grid-template-columns:minmax(0,1fr) 190px 150px}.tools input{grid-column:auto}
   .rows:not(.bin) li{grid-template-columns:auto minmax(0,1fr) auto auto}.move{grid-row:auto;grid-template-columns:auto auto}.move button{width:36px;height:44px}.tags{grid-column:3;grid-row:auto}.rows:not(.bin) li>form{grid-column:4}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 
 /* hover belongs to a mouse; on touch it would stay stuck after a tap */
 @media(hover:hover) and (pointer:fine){
