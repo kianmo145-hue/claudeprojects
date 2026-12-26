@@ -4,16 +4,40 @@
 
   // Views: the address hash picks one, the tab bar's droplet slides to it.
   const views = $$('.view'), tabs = $$('nav a');
-  const show = first => {
-    const id = location.hash.slice(1), i = Math.max(0, views.findIndex(v => v.id === id));
-    views.forEach((v, n) => v.classList.toggle('on', n === i));
+  const drop = $('.drop'), ease = 'cubic-bezier(.65,0,.35,1)', calm = matchMedia('(prefers-reduced-motion:reduce)');
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  views.forEach(v => [...v.children].forEach((c, n) => c.style.setProperty('--n', Math.min(n, 5))));
+  let at = -1, turn = 0;
+  const show = async () => {
+    const id = location.hash.slice(1), i = Math.max(0, views.findIndex(v => v.id === id)), from = at, mine = ++turn;
+    if (i === at) return;
+    at = i;
     tabs.forEach((t, n) => n === i ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current'));
     root.style.setProperty('--tab', i);
     document.body.dataset.view = views[i].id;
-    if (!first) { scrollTo({ top: 0, behavior: 'instant' }); $('h1,h2', views[i]).focus({ preventScroll: true }); }
+    if (from < 0) { views[i].classList.add('on'); return; }
+    if (!calm.matches) {
+      // the droplet stretches as it travels, then settles
+      drop.animate([
+        { transform: `translateX(${from * -100}%) scale(1,1)` },
+        { transform: `translateX(${(from + i) * -50}%) scale(${1 + Math.min(.5, Math.abs(i - from) * .22)},.86)` },
+        { transform: `translateX(${i * -100}%) scale(1,1)` }
+      ], { duration: 620 + Math.abs(i - from) * 60, easing: ease });
+      const old = $('.view.on'); old?.classList.add('out');
+      await wait(280);
+      if (mine !== turn) return;
+    }
+    views.forEach((v, n) => { v.classList.remove('out', 'in'); v.classList.toggle('on', n === i); });
+    if (!calm.matches) views[i].classList.add('in');
+    scrollTo({ top: 0, behavior: 'instant' });
+    $('h1,h2', views[i]).focus({ preventScroll: true });
   };
-  addEventListener('hashchange', () => show());
-  show(true);
+  // past the first screen the scene fades into mist, so headings stay readable
+  const mist = () => root.classList.toggle('deep', scrollY > innerHeight * .3);
+  addEventListener('scroll', mist, { passive: true });
+  mist();
+  addEventListener('hashchange', show);
+  show();
 
   // Skill lists filter
   const seg = $$('.seg button');
