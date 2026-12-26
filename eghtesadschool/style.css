@@ -42,6 +42,9 @@ svg{display:block;flex:none}
   background:linear-gradient(155deg,rgba(255,255,255,.55),rgba(255,255,255,0) 34%,rgba(255,255,255,0) 72%,rgba(255,255,255,.28))}
 .glass>*{position:relative}
 
+/* cards over the misted scene: dense enough to read even where a phone skips the blur */
+main .glass:not(.acts){--glass:rgba(248,250,252,.8)}
+
 /* top bar */
 header{position:fixed;inset-inline:0;top:0;z-index:5;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));display:flex;justify-content:space-between;align-items:center;gap:12px;pointer-events:none}
 header>*{pointer-events:auto}
@@ -72,7 +75,7 @@ main{padding:0 max(16px,env(safe-area-inset-right)) calc(112px + env(safe-area-i
 .js .view.on{display:block}
 .js .view{transition:opacity .28s var(--ease),transform .28s var(--ease)}
 .js .view.out{opacity:0;transform:translateY(-8px)}
-.js .view.in>*{animation:rise .8s var(--ease) both;animation-delay:calc(var(--n,0)*70ms)}
+.js .view.in>*{animation:rise .8s var(--ease) backwards;animation-delay:calc(var(--n,0)*70ms)}
 @keyframes rise{from{opacity:0;transform:translateY(22px)}}
 .view:not(#home){padding-top:104px}
 h1,h2,.brand,.tel,.path strong,nav a[aria-current]{color:var(--navy)}
@@ -93,24 +96,14 @@ h3{font-size:20px;font-weight:750;line-height:1.5}
 
 /* home */
 .hero{min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;gap:28px;padding:88px 0 calc(100px + env(safe-area-inset-bottom))}
-.hero .lead{margin-top:12px;max-width:17em}
+.hero h1{font-size:clamp(46px,13.5vw,92px)}
 .acts{padding:18px;display:grid;gap:12px}
 .acts p{text-wrap:pretty;font-weight:600;padding:2px 6px;line-height:1.75}
 .acts div{display:flex;flex-wrap:wrap;gap:10px}
 .acts .btn{flex:1 1 auto;padding-inline:14px}
-.belief{padding:30px 24px;display:grid;gap:22px}
-.full{width:min(210px,56vw);height:auto}
-.full text{font-family:Vazirmatn,Tahoma,sans-serif}
 .sig{display:inline-flex;align-items:center;gap:10px}
 .sig .mark{width:32px;height:28px}
-.belief h2{font-size:clamp(25px,6.4vw,40px);line-height:1.5}
-.belief p{margin-top:12px;font-size:17px}
 .sec{margin:44px 0 16px;font-size:clamp(25px,6.6vw,36px)}
-.place{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.place .card{padding:20px 18px;display:grid;align-content:space-between;gap:26px;min-height:178px}
-.place svg{width:42px;height:42px;fill:none;stroke:var(--blue);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.place h3{font-size:17px}
-.place p{font-size:15px;line-height:1.7}
 
 /* rows */
 .list{padding:8px}
@@ -158,18 +151,14 @@ footer{margin-top:14px;padding:14px 22px;font-size:14px;color:#2f353d;display:fl
 
 @media(min-width:760px){
   .two{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .place{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .place .card{min-height:230px}
   .card,.level,.path,.feat,.event,.reach{padding:32px}
-  .belief{padding:44px;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:48px}
-  .full{width:clamp(200px,24vw,290px)}
   .event{grid-template-columns:1.2fr 1fr;align-items:center}
   .list.wide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .list.wide .row+.row::before{display:none}
   .path{grid-template-columns:auto auto 1fr;gap:48px;align-items:end}
 }
 @media(min-width:760px) and (orientation:landscape){
-  .hero{justify-content:center;gap:32px;align-items:flex-start;padding-block:96px 230px}
+  .hero{justify-content:center;gap:32px;align-items:flex-start;padding-block:96px 200px}
   .acts{width:min(100%,440px)}
 }
 @media(min-width:1000px){
