@@ -47,18 +47,18 @@
 
 <section class="view" id="levels">
   <h2 tabindex="-1">دوره‌های تحصیلی</h2>
-  <p class="lead">از پایهٔ هفتم تا دوازدهم در خدمت دانش‌آموزان پسر هستیم.</p>
+  <p class="lead" data-text="levels_lead">از پایهٔ هفتم تا دوازدهم در خدمت دانش‌آموزان پسر هستیم.</p>
   <div class="grid two">
     <article class="level glass">
       <h3>متوسطه اول</h3>
       <ul class="chips"><li>هفتم</li><li>هشتم</li><li>نهم</li></ul>
-      <p>علاوه بر درس‌های مدرسه، هر فصل کلاس مهارتی داریم. نمرهٔ مهارت هر ماه ثبت می‌شود و خانواده‌ها می‌توانند آن را در سامانه ببینند.</p>
+      <p data-text="level1">علاوه بر درس‌های مدرسه، هر فصل کلاس مهارتی داریم. نمرهٔ مهارت هر ماه ثبت می‌شود و خانواده‌ها می‌توانند آن را در سامانه ببینند.</p>
       <a class="btn pale" href="https://eghtesadschool.ir/%D9%85%D8%B7%D9%88%D8%B3%D8%B7%D9%87-%D8%A7%D9%88%D9%84/">صفحهٔ متوسطه اول</a>
     </article>
     <article class="level glass">
       <h3>متوسطه دوم</h3>
       <ul class="chips"><li>ریاضی</li><li>تجربی</li><li>انسانی</li></ul>
-      <p>هر سه رشته را داریم، ولی بیشترین تمرکز ما روی ریاضی است. دانش‌آموزان ریاضی، درس اقتصاد و مدیریت هم می‌خوانند.</p>
+      <p data-text="level2">هر سه رشته را داریم، ولی بیشترین تمرکز ما روی ریاضی است. دانش‌آموزان ریاضی، درس اقتصاد و مدیریت هم می‌خوانند.</p>
       <a class="btn pale" href="#skills">کلاس‌های مهارتی</a>
     </article>
   </div>
@@ -71,7 +71,7 @@
 <section class="view" id="skills">
   <h2 tabindex="-1">کلاس‌های مهارتی</h2>
   <p class="lead">برنامهٔ هر فصل را اینجا می‌گذاریم. برای دیدن کلاس‌ها، فصل مورد نظرتان را انتخاب کنید.</p>
-  <article class="feat glass">
+  <article class="feat glass" id="top-class">
     <h3>برنامهٔ تابستان ۱۴۰۵</h3>
     <p>آخرین برنامهٔ منتشرشده، ۷ تیر ۱۴۰۵</p>
     <a class="btn dark" href="https://eghtesadschool.ir/elementor-12188/">دیدن برنامه</a>
@@ -121,9 +121,29 @@
     </div>
   </div>
 </section>
-
-<footer class="glass"><span class="sig"><svg class="mark" viewBox="70 130 960 860" aria-hidden="true"><path class="frame" pathLength="1" d="M497 160 873 542 497 922 118 542z"/><path class="c1" pathLength="1" d="M350 493 100 745 312 960"/><path class="c2" pathLength="1" d="M530 363 710 545 477 782"/><path class="c3" pathLength="1" d="M868 411 1003 545 880 667"/></svg>دبیرستان اقتصاد، اصفهان</span><span>وابسته به مجموعهٔ اصفهان سیتی سنتر</span></footer>
 </main>
+
+<footer>
+  <div class="who">
+    <a class="sig" href="#home"><svg class="mark" viewBox="70 130 960 860" aria-hidden="true"><path class="frame" pathLength="1" d="M497 160 873 542 497 922 118 542z"/><path class="c1" pathLength="1" d="M350 493 100 745 312 960"/><path class="c2" pathLength="1" d="M530 363 710 545 477 782"/><path class="c3" pathLength="1" d="M868 411 1003 545 880 667"/></svg><span>دبیرستان اقتصاد</span></a>
+    <p>متوسطه اول و دوم پسرانه<br>وابسته به مجموعهٔ اصفهان سیتی سنتر</p>
+  </div>
+  <div>
+    <h2>بخش‌های سایت</h2>
+    <ul><li><a href="#levels">دوره‌ها</a></li><li><a href="#skills">کلاس‌های مهارتی</a></li><li><a href="#news">اخبار و اطلاعیه‌ها</a></li><li><a href="#contact">تماس با مدرسه</a></li></ul>
+  </div>
+  <div>
+    <h2>سامانه‌ها</h2>
+    <ul><li><a href="https://eghtesadschool.ir/">آموزش آنلاین</a></li><li><a href="https://eghtesadschool.ir/">سامانه‌های آموزشی</a></li><li><a href="https://eghtesadschool.ir/">نمرات مهارت</a></li><li><a href="https://eghtesadschool.ir/%D8%B3%D8%A7%D9%85%D8%A7%D9%86%D9%87-%D8%A2%D9%85%D9%88%D8%B2%D8%B4%DB%8C-%D9%87%D9%85-%D8%A2%D9%85%D9%88%D8%B2/">هم‌آموز</a></li></ul>
+  </div>
+  <address>
+    <h2>تماس</h2>
+    <p>اصفهان، خیابان هزار جریب، خیابان کارگر، جنب سازمان فنی و حرفه‌ای استان</p>
+    <a class="ltr" href="tel:+983136703630">۰۳۱ ۳۶۷۰ ۳۶۳۰</a>
+    <a class="ltr" href="mailto:info@eghtesadschool.ir">info@eghtesadschool.ir</a>
+  </address>
+  <p class="end">© دبیرستان اقتصاد اصفهان. همهٔ حقوق محفوظ است.</p>
+</footer>
 
 <nav class="glass lens" aria-label="بخش‌های سایت">
   <span class="drop" aria-hidden="true"></span>
